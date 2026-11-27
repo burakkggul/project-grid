@@ -1,0 +1,11 @@
+# Dart pub workspace kökü. `dart pub get` buradan bir kez çalıştırılır,
+# bütün paketler tek bir pubspec.lock ile çözülür.
+name: project_2048ish_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+workspace:
+  - packages/core
+  - engine
