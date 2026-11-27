@@ -1,0 +1,125 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Turkish (`tr`).
+class AppLocalizationsTr extends AppLocalizations {
+  AppLocalizationsTr([String locale = 'tr']) : super(locale);
+
+  @override
+  String get appTitle => 'Merge (dev)';
+
+  @override
+  String get practiceTitle => 'Pratik';
+
+  @override
+  String get score => 'SKOR';
+
+  @override
+  String get moves => 'HAMLE';
+
+  @override
+  String get newGame => 'Yeni oyun';
+
+  @override
+  String get undo => 'Geri al';
+
+  @override
+  String get chooseRule => 'Günün kuralı';
+
+  @override
+  String get gameOver => 'Oyun bitti';
+
+  @override
+  String get outOfMoves => 'Hamlelerin bitti';
+
+  @override
+  String get noMovesLeft => 'Hamle kalmadı';
+
+  @override
+  String maxTile(String value) {
+    return 'En büyük kare: $value';
+  }
+
+  @override
+  String stonesBroken(int count) {
+    return 'Kırılan taş: $count';
+  }
+
+  @override
+  String combo(String multiplier) {
+    return 'Kombo ×$multiplier';
+  }
+
+  @override
+  String seed(int seed) {
+    return 'Tohum $seed';
+  }
+
+  @override
+  String get ruleClassic => 'Klasik';
+
+  @override
+  String get ruleWalls => 'Duvarlar';
+
+  @override
+  String get ruleMultiplier => 'Çarpan';
+
+  @override
+  String get ruleStones => 'Taşlar';
+
+  @override
+  String get ruleJoker => 'Joker';
+
+  @override
+  String get ruleBigBoard => 'Büyük tahta';
+
+  @override
+  String get ruleMixed => 'Karışık';
+
+  @override
+  String get ruleClassicInfo => 'Sürpriz yok. Eş kareleri birleştir.';
+
+  @override
+  String get ruleWallsInfo => 'Sabit duvarlar satır ve sütunları böler.';
+
+  @override
+  String get ruleMultiplierInfo =>
+      'Her 8. karede ×2 var: birleşince puanı ikiye katlar.';
+
+  @override
+  String get ruleStonesInfo =>
+      'Taşlar kayar ama birleşmez. Yanında iki kez birleştirme yaparak kır.';
+
+  @override
+  String get ruleJokerInfo =>
+      'Her 12. kare, herhangi bir sayıyla birleşen joker ★.';
+
+  @override
+  String get ruleBigBoardInfo => '5×5 tahta, 90 hamle.';
+
+  @override
+  String get ruleMixedInfo => 'Rastgele iki kural, 70 hamle.';
+
+  @override
+  String get practiceSubtitle => 'Sınırsız, çevrimdışı';
+
+  @override
+  String get nextLabel => 'SIRADAKİ';
+
+  @override
+  String movesLeft(int count) {
+    return '$count hamle kaldı';
+  }
+
+  @override
+  String get swipeHint => 'Kaydırarak oyna · geçersiz hamle sayılmaz';
+
+  @override
+  String ruleTitle(String name) {
+    return 'Kural: $name';
+  }
+}

@@ -1,20 +1,23 @@
-# project-2048ish
+# project-grid
 
 Çalışma adı. Herkese aynı **günlük birleştirme bulmacası** ve asenkron online rekabet sunan bir mobil oyun. Önce Android'e (Flutter) çıkacak, tutarsa iOS'a geçilecek.
 
-- Oyun tasarım dokümanı (GDD) ayrı bir depoda: `project-2048ish-gdd` (yerelde `../project-2048ish-gdd`).
+- Oyun tasarım dokümanı (GDD) ayrı bir depoda: [`project-grid-gdd`](https://github.com/burakkggul/project-grid-gdd) (yerelde `../project-grid-gdd`).
 
-> Not: Ürün adı henüz belirlenmedi (GDD'deki `open-questions.md`). "2048" adı ve görsel kimliği ürün içinde kullanılmayacak.
+> Not: Ürün adı henüz belirlenmedi (GDD'deki `open-questions.md`). Android paket adı ondan bağımsız olarak `com.gulbyte.katla`. "2048" adı ve görsel kimliği ürün içinde kullanılmayacak.
 
 ## Yapı
 
 ```
-pubspec.yaml        Dart pub workspace kökü (bütün paketler tek pubspec.lock)
+pubspec.yaml        Dart pub workspace kökü (core + engine, tek pubspec.lock)
 packages/core/      Oyun kuralları: TEK motor, saf Dart (GDD 01)
 engine/             core'u kullanan komut satırı programı: play / verify / puzzle
+app/                Flutter uygulaması (Android). core'u path bağımlılığıyla kullanır
 ```
 
-Sonraki kilometre taşlarında eklenecek: `app/` (Flutter, M1), `server/` (Spring Boot, M2), `deploy/` (M2).
+`app/` bilerek workspace'in dışında: workspace'te olsaydı kökteki `dart pub get` Flutter SDK'sı isterdi ve sunucunun Docker derlemesi (`engine`) bozulurdu. Bu yüzden `app/`'in kendi `pubspec.lock`'u var.
+
+Sonraki kilometre taşlarında eklenecek: `server/` (Spring Boot, M2), `deploy/` (M2).
 
 ### `core` içinde ne nerede
 
@@ -62,6 +65,40 @@ Kodu analiz etmek ve biçimlendirmek için (depo kökünde):
 
 ```bash
 dart analyze && dart format .
+```
+
+## Uygulamayı çalıştır (Android)
+
+Emülatörü başlat (ya da USB hata ayıklaması açık bir telefon bağla), sonra:
+
+```bash
+flutter emulators --launch Medium_Phone_API_36.1
+```
+
+```bash
+cd app && flutter run
+```
+
+Şu an yalnızca pratik modu var: kaydırarak (ya da klavyede yön tuşları / WASD) oynanır. Sağ üstteki ⓘ ya da kural kartı günün kuralını seçer, sol üstteki ⟳ yeni oyun başlatır, alttaki "Geri al" son hamleyi geri alır. Ekrandaki "Seed" değeri, aynı tahtayı `engine` ile yeniden üretmek içindir.
+
+| Klasör | İçerik |
+|---|---|
+| `lib/practice/` | Pratik ekranı ve durumu (`PracticeController`: seed, kural, geri alma) |
+| `lib/board/` | Tahta: jestler, girdi tamponu, animasyon planı (`move_animation.dart`, Flutter'dan bağımsız ve test edilir), kare görünümü |
+| `lib/theme/` | Figma "UI v0" renkleri (açık/koyu tema, kare paleti) |
+| `lib/feedback/` | Titreşim (şimdilik `HapticFeedback` yedekleri) |
+| `lib/l10n/` | TR/EN metinler (ARB). `app_localizations*.dart` bunlardan üretilir |
+
+Testler ve analiz:
+
+```bash
+cd app && flutter analyze && flutter test
+```
+
+Fun test için APK (imzasız debug anahtarıyla, yalnızca test amaçlı):
+
+```bash
+cd app && flutter build apk --release
 ```
 
 ## Terminalde oyna

@@ -1,6 +1,6 @@
 # Dart pub workspace kökü. `dart pub get` buradan bir kez çalıştırılır,
 # bütün paketler tek bir pubspec.lock ile çözülür.
-name: project_2048ish_workspace
+name: project_grid_workspace
 publish_to: none
 
 environment:

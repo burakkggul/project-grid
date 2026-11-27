@@ -1,0 +1,81 @@
+{
+  "@@locale": "en",
+  "appTitle": "Merge (dev)",
+  "@appTitle": {
+    "description": "Çalışma adı. Ürün adı henüz belirlenmedi (GDD açık soru #1); paket adı com.gulbyte.katla bundan bağımsız."
+  },
+  "practiceTitle": "Practice",
+  "score": "SCORE",
+  "moves": "MOVES",
+  "newGame": "New game",
+  "undo": "Undo",
+  "chooseRule": "Rule of the day",
+  "gameOver": "Game over",
+  "outOfMoves": "Out of moves",
+  "noMovesLeft": "No moves left",
+  "maxTile": "Highest tile: {value}",
+  "@maxTile": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "stonesBroken": "Stones broken: {count}",
+  "@stonesBroken": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "combo": "Combo ×{multiplier}",
+  "@combo": {
+    "placeholders": {
+      "multiplier": {
+        "type": "String"
+      }
+    }
+  },
+  "seed": "Seed {seed}",
+  "@seed": {
+    "placeholders": {
+      "seed": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleClassic": "Classic",
+  "ruleWalls": "Walls",
+  "ruleMultiplier": "Multiplier",
+  "ruleStones": "Stones",
+  "ruleJoker": "Joker",
+  "ruleBigBoard": "Big board",
+  "ruleMixed": "Mixed",
+  "ruleClassicInfo": "No twists. Merge equal tiles.",
+  "ruleWallsInfo": "Fixed walls split rows and columns.",
+  "ruleMultiplierInfo": "Every 8th tile carries ×2: merging it doubles the points.",
+  "ruleStonesInfo": "Stones slide but never merge. Merge next to a stone twice to break it.",
+  "ruleJokerInfo": "Every 12th tile is a joker ★ that merges with any number.",
+  "ruleBigBoardInfo": "5×5 board, 90 moves.",
+  "ruleMixedInfo": "Two random twists, 70 moves.",
+  "practiceSubtitle": "Unlimited, offline",
+  "nextLabel": "NEXT",
+  "movesLeft": "{count, plural, =1{1 move left} other{{count} moves left}}",
+  "swipeHint": "Swipe to play · invalid moves don't count",
+  "ruleTitle": "Rule: {name}",
+  "@movesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@ruleTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

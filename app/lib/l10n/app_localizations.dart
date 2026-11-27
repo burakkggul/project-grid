@@ -1,0 +1,332 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_tr.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('tr'),
+  ];
+
+  /// Çalışma adı. Ürün adı henüz belirlenmedi (GDD açık soru #1); paket adı com.gulbyte.katla bundan bağımsız.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge (dev)'**
+  String get appTitle;
+
+  /// No description provided for @practiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get practiceTitle;
+
+  /// No description provided for @score.
+  ///
+  /// In en, this message translates to:
+  /// **'SCORE'**
+  String get score;
+
+  /// No description provided for @moves.
+  ///
+  /// In en, this message translates to:
+  /// **'MOVES'**
+  String get moves;
+
+  /// No description provided for @newGame.
+  ///
+  /// In en, this message translates to:
+  /// **'New game'**
+  String get newGame;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @chooseRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule of the day'**
+  String get chooseRule;
+
+  /// No description provided for @gameOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Game over'**
+  String get gameOver;
+
+  /// No description provided for @outOfMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of moves'**
+  String get outOfMoves;
+
+  /// No description provided for @noMovesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'No moves left'**
+  String get noMovesLeft;
+
+  /// No description provided for @maxTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest tile: {value}'**
+  String maxTile(String value);
+
+  /// No description provided for @stonesBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Stones broken: {count}'**
+  String stonesBroken(int count);
+
+  /// No description provided for @combo.
+  ///
+  /// In en, this message translates to:
+  /// **'Combo ×{multiplier}'**
+  String combo(String multiplier);
+
+  /// No description provided for @seed.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed {seed}'**
+  String seed(int seed);
+
+  /// No description provided for @ruleClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get ruleClassic;
+
+  /// No description provided for @ruleWalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Walls'**
+  String get ruleWalls;
+
+  /// No description provided for @ruleMultiplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiplier'**
+  String get ruleMultiplier;
+
+  /// No description provided for @ruleStones.
+  ///
+  /// In en, this message translates to:
+  /// **'Stones'**
+  String get ruleStones;
+
+  /// No description provided for @ruleJoker.
+  ///
+  /// In en, this message translates to:
+  /// **'Joker'**
+  String get ruleJoker;
+
+  /// No description provided for @ruleBigBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Big board'**
+  String get ruleBigBoard;
+
+  /// No description provided for @ruleMixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed'**
+  String get ruleMixed;
+
+  /// No description provided for @ruleClassicInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'No twists. Merge equal tiles.'**
+  String get ruleClassicInfo;
+
+  /// No description provided for @ruleWallsInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed walls split rows and columns.'**
+  String get ruleWallsInfo;
+
+  /// No description provided for @ruleMultiplierInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 8th tile carries ×2: merging it doubles the points.'**
+  String get ruleMultiplierInfo;
+
+  /// No description provided for @ruleStonesInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Stones slide but never merge. Merge next to a stone twice to break it.'**
+  String get ruleStonesInfo;
+
+  /// No description provided for @ruleJokerInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 12th tile is a joker ★ that merges with any number.'**
+  String get ruleJokerInfo;
+
+  /// No description provided for @ruleBigBoardInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'5×5 board, 90 moves.'**
+  String get ruleBigBoardInfo;
+
+  /// No description provided for @ruleMixedInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Two random twists, 70 moves.'**
+  String get ruleMixedInfo;
+
+  /// No description provided for @practiceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited, offline'**
+  String get practiceSubtitle;
+
+  /// No description provided for @nextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT'**
+  String get nextLabel;
+
+  /// No description provided for @movesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 move left} other{{count} moves left}}'**
+  String movesLeft(int count);
+
+  /// No description provided for @swipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to play · invalid moves don\'t count'**
+  String get swipeHint;
+
+  /// No description provided for @ruleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule: {name}'**
+  String ruleTitle(String name);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'tr'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'tr':
+      return AppLocalizationsTr();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}
