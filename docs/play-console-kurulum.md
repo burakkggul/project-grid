@@ -147,6 +147,9 @@ Gelir **GVK mükerrer 20/B** kapsamındaki "mobil uygulama geliştiriciliği kaz
    - Dilekçeler bölümünde "sosyal içerik" araması yapın.
    - **"Sosyal İçerik Üreticiliği İstisna Belgesi Talebi Dilekçesi (GVK Mük. 20/B Maddesi)"** dilekçesini gönderin.
    - Başvuru, ikamet adresinize bağlı vergi dairesine gider. Yanıt yaklaşık 1 hafta sürüyor.
+   - Ek belge yüklemek zorunlu değil. Faaliyet olarak üç kutu da işaretlenebilir (içerik, uygulama, hizmet geliştiriciliği); sonradan YouTube gibi bir faaliyet eklenirse yeniden başvuru gerekmez.
+   - Dilekçe ekranı "4/b işe giriş bildirimi yapılacak" uyarısı verir. 4/a (SGK'lı) tam ay çalışılan sürece 5510 m. 53 gereği 4/a öncelikli sayılır, Bağ-Kur primi doğmaz. Belge gelince e-Devlet'te 4/b kaydı ya da prim borcu oluşmadığını kontrol edin. İşten ayrılınca ya da eksik günlü aylarda 4/b primi gündeme gelebilir.
+   - **Durum:** 27.11.2026'da Etimesgut Vergi Dairesi'ne üç faaliyetle gönderildi, yanıt bekleniyor.
 2. **Banka hesabını açın.**
    - Belgeyle bir bankaya gidin ve bu iş için ayrı bir hesap açtırın. Bankalar bunu "sosyal içerik üreticisi / mobil uygulama geliştirici hesabı" adıyla açıyor.
    - Var olan bir hesabınızı da belgeyi bankaya ibraz ederek bu amaçla kullanabilirsiniz. Ama o hesaba **başka hiçbir gelir** girmemeli. Ayrı, yeni bir hesap en temizi.
@@ -361,7 +364,7 @@ Google 2026'dan itibaren **Play dışından** (APK ile) dağıtılan uygulamalar
 
 **İlk oynanabilir sürümden önce:**
 
-- [ ] `applicationId` kesinleştir.
+- [x] `applicationId` kesinleştir: **`com.gulbyte.katla`** (2026-11-28). Oyunun görünen adı ayrıca belirlenecek.
 - [ ] `targetSdk = 36` ayarla, `.aab` üret, yükleme anahtarını oluşturup yedekle.
 - [ ] Oyunun gizlilik politikasını yayınla: `gulbyte.com/<oyun>/privacy` ve `gulbyte.com/tr/<oyun>/gizlilik`. Sitenin kendi sayfası hazır, bu oyuna özel olan. `sitemap.xml`'e de ekle.
 - [ ] Hesap silme web sayfasını yayınla (hesap sistemi varsa): `gulbyte.com/<oyun>/delete-account`.
@@ -378,7 +381,7 @@ Google 2026'dan itibaren **Play dışından** (APK ile) dağıtılan uygulamalar
 
 **Para kazanmadan önce (IAP ya da reklam içeren ilk sürümden önce):**
 
-- [ ] Dijital Vergi Dairesi'nden 20/B istisna belgesini al.
+- [ ] Dijital Vergi Dairesi'nden 20/B istisna belgesini al. *(Dilekçe 27.11.2026'da gönderildi, yanıt bekleniyor.)*
 - [ ] Bankada ayrı bir istisna hesabı (TL) aç.
 - [ ] IBAN'ı 1 ay içinde vergi dairesine bildir.
 - [ ] Play Console'da satıcı (merchant) hesabını aç. Google ödeme profili kayıt sırasında oluşturuldu (Türkiye, bireysel). Yalnızca istisna hesabının IBAN'ını gir, W-8BEN'i doldur.
