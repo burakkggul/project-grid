@@ -6,8 +6,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../feedback/haptics.dart';
 import '../l10n/app_localizations.dart';
 import '../practice/practice_controller.dart';
+import '../practice/score_flight.dart';
 import '../theme/game_colors.dart';
 import 'cell_view.dart';
 import 'move_animation.dart';
@@ -17,12 +19,21 @@ import 'move_animation.dart';
 /// Kurallar `core` içinde. Bu widget yalnızca [PracticeController.move]
 /// çağırır ve dönen [MoveOutcome]'u canlandırır.
 class BoardView extends StatefulWidget {
-  const BoardView({super.key, required this.controller, this.onMove});
+  const BoardView({
+    super.key,
+    required this.controller,
+    this.onMove,
+    this.onPoints,
+  });
 
   final PracticeController controller;
 
   /// Geçerli ya da geçersiz her hamleden sonra (titreşim vb. için).
   final void Function(MoveOutcome outcome)? onMove;
+
+  /// Verilirse kazanılan puan tahtada yazılmaz, bu geri çağrıyla dışarıya
+  /// (skor kartına uçmak üzere) verilir. Hareket azaltıldığında çağrılmaz.
+  final void Function(ScoreFlight flight)? onPoints;
 
   @override
   State<BoardView> createState() => _BoardViewState();
@@ -121,6 +132,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   bool get _reduceMotion => MediaQuery.disableAnimationsOf(context);
 
   void _input(Direction dir) {
+    if (_c.isOver) return; // Süre doldu ya da oyun bitti.
     if (_anim != null) {
       _queued ??= dir;
       _onMoveTick();
@@ -144,7 +156,10 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
       _anim = animateMove(_rest, outcome, _ids, timing: timing);
       _popupData = _Popup.from(outcome);
     });
-    if (_popupData != null) _popup.forward(from: 0);
+    if (_popupData case final data?) {
+      _popup.forward(from: 0);
+      _launchPoints(data);
+    }
     final record = !wasRecord && _c.isNewRecord;
     if (!_reduceMotion && (outcome.combo >= 3 || record)) {
       _bump.forward(from: 0);
@@ -155,13 +170,41 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
       ..forward(from: 0);
   }
 
+  /// Puanı birleşmenin (komboda rozetin) yerinden skor kartına uçurur.
+  void _launchPoints(_Popup data) {
+    final onPoints = widget.onPoints;
+    final box = context.findRenderObject() as RenderBox?;
+    if (onPoints == null || box == null || _reduceMotion) return;
+    final side = box.size.width;
+    final n = _c.game.board.size;
+    final gap = side * 0.025;
+    final tile = (side - gap * (n + 1)) / n;
+    final local = data.combo >= 2
+        // Kombo rozeti: Alignment(0, -1.2) → tahtanın %10 üstü.
+        ? Offset(side / 2, -0.1 * side)
+        : Offset(
+            gap + data.at.col * (tile + gap) + tile / 2,
+            gap + data.at.row * (tile + gap) + tile * 0.3,
+          );
+    onPoints(
+      ScoreFlight(
+        points: data.points,
+        from: box.localToGlobal(local),
+        golden: data.golden,
+        combo: data.combo,
+      ),
+    );
+  }
+
   Future<void> _showRecord({required bool afterCombo}) async {
     _recordDelay = afterCombo && !_reduceMotion
         ? const Duration(milliseconds: 600)
         : Duration.zero;
     _record.value = 0;
     if (_recordDelay > Duration.zero) await Future.delayed(_recordDelay);
-    if (mounted) _record.forward(from: 0);
+    if (!mounted) return;
+    _record.forward(from: 0);
+    Haptics.record();
   }
 
   /// Kayma bittiyse bekleyen hamleyi hemen oyna: efekt son karesine atlar
@@ -421,7 +464,8 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     final locale = Localizations.localeOf(context).toString();
 
     // Kombo varsa puan rozetin içinde yazar (Figma: "Kombo ×1,5 +18").
-    if (ms <= 500 && data.combo < 2) {
+    final flying = widget.onPoints != null && !_reduceMotion;
+    if (ms <= 500 && data.combo < 2 && !flying) {
       final p = ms / 500;
       final origin = at(data.at);
       children.add(
@@ -493,7 +537,9 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
                   ],
                 ),
                 child: Text(
-                  '${l10n.combo(multiplier)}  +$points',
+                  flying
+                      ? l10n.combo(multiplier)
+                      : '${l10n.combo(multiplier)}  +$points',
                   // Tahtanın üstündeki dar boşluğa sığmalı (GDD 03 §6).
                   textScaler: MediaQuery.textScalerOf(context)
                       .clamp(maxScaleFactor: 1.3),

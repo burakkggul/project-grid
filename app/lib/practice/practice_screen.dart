@@ -11,6 +11,7 @@ import '../feedback/haptics.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/game_colors.dart';
 import 'practice_controller.dart';
+import 'score_flight.dart';
 import 'score_records.dart';
 
 /// Pratik modu: rastgele seed, istenen günün kuralı, geri alma serbest.
@@ -33,10 +34,72 @@ class _PracticeScreenState extends State<PracticeScreen> {
   late final PracticeController _c =
       widget.controller ?? PracticeController(records: widget.records);
 
+  final _scoreKey = GlobalKey();
+  final _flights = GlobalKey<ScoreFlightLayerState>();
+
+  /// Havada olup henüz skora eklenmemiş puan. Skor kartı bu kadar geriden
+  /// gelir; puan varınca sayarak yükselir.
+  int _pending = 0;
+  late int _generation = _c.generation;
+
+  /// Zamana karşı: uygulama arka plana geçince saat durur.
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onHide: _c.pause,
+    onShow: _c.resume,
+  );
+
+  /// Son 10 saniyede her saniye bir kalp atışı (son çalındığı saniye).
+  int _lastBeat = -1;
+  bool _wasTimeUp = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _c.addListener(_onController);
+    _lifecycle;
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _c.removeListener(_onController);
     if (widget.controller == null) _c.dispose();
     super.dispose();
+  }
+
+  /// Geri alma ya da yeni oyun: havadaki puanlar iptal.
+  void _onController() {
+    _timeHaptics();
+    if (_c.generation == _generation) return;
+    _generation = _c.generation;
+    _pending = 0;
+    _lastBeat = -1;
+    _wasTimeUp = false;
+    _flights.currentState?.clear();
+  }
+
+  void _timeHaptics() {
+    if (!_c.timed) return;
+    if (_c.timeUp && !_wasTimeUp) {
+      _wasTimeUp = true;
+      Haptics.timeUp();
+      return;
+    }
+    if (!_c.clockRunning) return;
+    final secs = _secondsLeft(_c.timeLeft);
+    if (secs <= 10 && secs != _lastBeat) {
+      _lastBeat = secs;
+      Haptics.timeTick();
+    }
+  }
+
+  void _onPoints(ScoreFlight flight) {
+    final layer = _flights.currentState;
+    if (layer == null) return;
+    setState(() => _pending += flight.points);
+    layer.launch(flight, () {
+      if (mounted) setState(() => _pending -= flight.points);
+    });
   }
 
   @override
@@ -52,86 +115,123 @@ class _PracticeScreenState extends State<PracticeScreen> {
         return Scaffold(
           backgroundColor: colors.bg,
           body: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  // Önce tahtanın yeri ayrılır, üst alan kalan yere sığar.
-                  // Böylece büyük yazı tahtayı küçültmez. Çok kısa ekranda
-                  // tahta yüksekliğin en fazla %58'ini alır.
-                  final boardSide = min(
-                    min(box.maxWidth, _maxBoardSide),
-                    box.maxHeight * 0.58,
-                  );
-                  return Column(
-                    children: [
-                      Expanded(
-                        child: SingleChildScrollView(
-                          child: Column(
-                            children: [
-                              _Header(
-                                title:
-                                    '${l10n.practiceTitle} · '
-                                    '${ruleName(l10n, _c.rule)}',
-                                subtitle: compact
-                                    ? null
-                                    : l10n.practiceSubtitle,
-                                leading: _CircleButton(
-                                  icon: Icons.refresh_rounded,
-                                  tooltip: l10n.newGame,
-                                  onPressed: () => _c.newGame(),
-                                ),
-                                trailing: _CircleButton(
-                                  icon: Icons.info_outline_rounded,
-                                  tooltip: l10n.chooseRule,
-                                  onPressed: () => _showRules(context),
-                                ),
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      // Önce tahtanın yeri ayrılır, üst alan kalan yere sığar.
+                      // Böylece büyük yazı tahtayı küçültmez. Çok kısa ekranda
+                      // tahta yüksekliğin en fazla %58'ini alır.
+                      final boardSide = min(
+                        min(box.maxWidth, _maxBoardSide),
+                        box.maxHeight * 0.58,
+                      );
+                      return Column(
+                        children: [
+                          Expanded(
+                            child: SingleChildScrollView(
+                              child: Column(
+                                children: [
+                                  _Header(
+                                    title:
+                                        '${l10n.practiceTitle} · '
+                                        '${ruleName(l10n, _c.rule)}',
+                                    subtitle: compact
+                                        ? null
+                                        : _c.timed
+                                        ? l10n.timedSubtitle
+                                        : l10n.practiceSubtitle,
+                                    leading: _CircleButton(
+                                      icon: Icons.refresh_rounded,
+                                      tooltip: l10n.newGame,
+                                      onPressed: () => _c.newGame(),
+                                    ),
+                                    trailing: _CircleButton(
+                                      icon: Icons.info_outline_rounded,
+                                      tooltip: l10n.chooseRule,
+                                      onPressed: () => _showRules(context),
+                                    ),
+                                  ),
+                                  SizedBox(height: compact ? 10 : 16),
+                                  _Stats(
+                                    game: _c.game,
+                                    shownScore: _c.game.score - _pending,
+                                    scoreKey: _scoreKey,
+                                    record: _c.isNewRecord,
+                                    middle: _c.timed
+                                        ? _TimeValue(
+                                            left: _c.timeLeft,
+                                            bonus: _c.lastBonus,
+                                            bonusCount: _c.bonusCount,
+                                          )
+                                        : null,
+                                  ),
+                                  SizedBox(height: compact ? 10 : 14),
+                                  if (_c.timed)
+                                    _TimeBar(
+                                      left: _c.timeLeft,
+                                      started: _c.clockRunning || _c.isOver,
+                                    )
+                                  else
+                                    _MovesBar(game: _c.game),
+                                  // Kompakt düzende kural adı zaten başlıkta;
+                                  // kart yalnızca karışık günde (etkin kurallar
+                                  // için) kalır. Menü ⓘ düğmesiyle açılır.
+                                  if (!compact ||
+                                      _c.rule == DailyRule.mixed) ...[
+                                    SizedBox(height: compact ? 10 : 14),
+                                    _RuleCard(
+                                      timed: _c.timed,
+                                      rule: _c.rule,
+                                      game: _c.game,
+                                      compact: compact,
+                                      onTap: () => _showRules(context),
+                                    ),
+                                  ],
+                                ],
                               ),
-                              SizedBox(height: compact ? 10 : 16),
-                              _Stats(game: _c.game, record: _c.isNewRecord),
-                              SizedBox(height: compact ? 10 : 14),
-                              _MovesBar(game: _c.game),
-                              // Kompakt düzende kural adı zaten başlıkta;
-                              // kart yalnızca karışık günde (etkin kurallar
-                              // için) kalır. Menü ⓘ düğmesiyle açılır.
-                              if (!compact || _c.rule == DailyRule.mixed) ...[
-                                SizedBox(height: compact ? 10 : 14),
-                                _RuleCard(
-                                  rule: _c.rule,
-                                  game: _c.game,
-                                  compact: compact,
-                                  onTap: () => _showRules(context),
-                                ),
-                              ],
-                            ],
+                            ),
                           ),
-                        ),
-                      ),
-                      // Kombo rozeti tahtanın hemen üstünde bu boşlukta
-                      // belirir.
-                      SizedBox(height: compact ? 28 : 40),
-                      // Tahta alta yaslı: tek elle başparmakla oynanır
-                      // (GDD 03 §2).
-                      SizedBox.square(
-                        dimension: boardSide,
-                        child: Stack(
-                          children: [
-                            BoardView(controller: _c, onMove: Haptics.onMove),
-                            if (_c.game.isOver)
-                              Positioned.fill(child: _GameOver(controller: _c)),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      _Footer(
-                        hint: compact ? null : l10n.swipeHint,
-                        undoLabel: l10n.undo,
-                        onUndo: _c.canUndo ? _c.undo : null,
-                      ),
-                    ],
-                  );
-                },
-              ),
+                          // Kombo rozeti tahtanın hemen üstünde bu boşlukta
+                          // belirir.
+                          SizedBox(height: compact ? 28 : 40),
+                          // Tahta alta yaslı: tek elle başparmakla oynanır
+                          // (GDD 03 §2).
+                          SizedBox.square(
+                            dimension: boardSide,
+                            child: Stack(
+                              children: [
+                                BoardView(
+                                  controller: _c,
+                                  onMove: Haptics.onMove,
+                                  onPoints: _onPoints,
+                                ),
+                                // Son puan skora varınca açılır.
+                                if (_c.isOver && _pending == 0)
+                                  Positioned.fill(
+                                    child: _GameOver(controller: _c),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          _Footer(
+                            hint: compact ? null : l10n.swipeHint,
+                            undoLabel: l10n.undo,
+                            onUndo: _c.canUndo ? _c.undo : null,
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+                // Puanlar tahtadan skor kartına bu katmanda uçar.
+                Positioned.fill(
+                  child: ScoreFlightLayer(key: _flights, target: _scoreKey),
+                ),
+              ],
             ),
           ),
         );
@@ -141,44 +241,80 @@ class _PracticeScreenState extends State<PracticeScreen> {
 
   Future<void> _showRules(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
+    // Kural ve sınır bağımsız: her kural hamle sınırıyla ya da süreyle
+    // oynanır. Seçici yalnızca menüde; kurala dokununca oyun başlar.
+    var timed = _c.timed;
     final picked = await showModalBottomSheet<DailyRule>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Text(
-                l10n.chooseRule,
-                style: GoogleFonts.nunito(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheet) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+                child: Text(
+                  l10n.chooseRule,
+                  style: GoogleFonts.nunito(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            ),
-            for (final r in DailyRule.values)
-              ListTile(
-                selected: r == _c.rule,
-                // Karışık günün kuralları seed'e bağlı; listede genel simge.
-                leading: _RuleIcons(
-                  rules: r == DailyRule.mixed
-                      ? const {}
-                      : buildPuzzle(0, r).rules,
-                  rule: r,
-                  size: 32,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: SegmentedButton<bool>(
+                  segments: [
+                    ButtonSegment(
+                      value: false,
+                      icon: const Icon(Icons.swipe_rounded),
+                      label: Text(l10n.limitMoves),
+                    ),
+                    ButtonSegment(
+                      value: true,
+                      icon: const Icon(Icons.timer_outlined),
+                      label: Text(l10n.limitTime),
+                    ),
+                  ],
+                  selected: {timed},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (v) => setSheet(() => timed = v.first),
                 ),
-                title: Text(ruleName(l10n, r)),
-                subtitle: Text(ruleInfo(l10n, r)),
-                onTap: () => Navigator.pop(context, r),
               ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+                child: Text(
+                  timed ? l10n.timedInfo : l10n.movesInfo,
+                  style: GoogleFonts.nunito(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: GameColors.of(context).textSecondary,
+                  ),
+                ),
+              ),
+              for (final r in DailyRule.values)
+                ListTile(
+                  selected: r == _c.rule && timed == _c.timed,
+                  // Karışık günün kuralları seed'e bağlı; listede genel simge.
+                  leading: _RuleIcons(
+                    rules: r == DailyRule.mixed
+                        ? const {}
+                        : buildPuzzle(0, r).rules,
+                    rule: r,
+                    size: 32,
+                  ),
+                  title: Text(ruleName(l10n, r)),
+                  subtitle: Text(ruleInfo(l10n, r, timed: timed)),
+                  onTap: () => Navigator.pop(context, r),
+                ),
+            ],
+          ),
         ),
       ),
     );
-    if (picked != null) _c.newGame(picked);
+    if (picked != null) _c.newGame(picked, timed);
   }
 }
 
@@ -192,15 +328,20 @@ String ruleName(AppLocalizations l10n, DailyRule rule) => switch (rule) {
   DailyRule.mixed => l10n.ruleMixed,
 };
 
-String ruleInfo(AppLocalizations l10n, DailyRule rule) => switch (rule) {
-  DailyRule.classic => l10n.ruleClassicInfo,
-  DailyRule.walls => l10n.ruleWallsInfo,
-  DailyRule.multiplier => l10n.ruleMultiplierInfo,
-  DailyRule.stones => l10n.ruleStonesInfo,
-  DailyRule.joker => l10n.ruleJokerInfo,
-  DailyRule.bigBoard => l10n.ruleBigBoardInfo,
-  DailyRule.mixed => l10n.ruleMixedInfo,
-};
+/// Kuralın açıklaması. Süreli oyunda hamle sayısı geçen açıklamalar
+/// (Büyük tahta, Karışık) hamlesiz biçimiyle verilir.
+String ruleInfo(AppLocalizations l10n, DailyRule rule, {bool timed = false}) =>
+    switch (rule) {
+      DailyRule.bigBoard when timed => l10n.ruleBigBoardInfoTimed,
+      DailyRule.mixed when timed => l10n.ruleMixedInfoTimed,
+      DailyRule.classic => l10n.ruleClassicInfo,
+      DailyRule.walls => l10n.ruleWallsInfo,
+      DailyRule.multiplier => l10n.ruleMultiplierInfo,
+      DailyRule.stones => l10n.ruleStonesInfo,
+      DailyRule.joker => l10n.ruleJokerInfo,
+      DailyRule.bigBoard => l10n.ruleBigBoardInfo,
+      DailyRule.mixed => l10n.ruleMixedInfo,
+    };
 
 String _singleRuleName(AppLocalizations l10n, Rule rule) => switch (rule) {
   Rule.walls => l10n.ruleWalls,
@@ -342,9 +483,24 @@ class _Header extends StatelessWidget {
 
 /// Skor, hamle ve sıradaki kare kartları.
 class _Stats extends StatelessWidget {
-  const _Stats({required this.game, required this.record});
+  const _Stats({
+    required this.game,
+    required this.shownScore,
+    required this.scoreKey,
+    required this.record,
+    this.middle,
+  });
+
+  /// Orta kart: verilirse HAMLE yerine bu (zamana karşı: SÜRE).
+  final Widget? middle;
 
   final Game game;
+
+  /// Kartta görünen skor: havadaki puanlar henüz eklenmemiştir.
+  final int shownScore;
+
+  /// Uçan puanların hedefi.
+  final GlobalKey scoreKey;
 
   /// Bu oyun önceki rekoru geçti mi?
   final bool record;
@@ -389,7 +545,8 @@ class _Stats extends StatelessWidget {
             child: card(
               l10n.score,
               _ScoreValue(
-                score: game.score,
+                key: scoreKey,
+                score: shownScore,
                 number: number,
                 // Rekor geçilince skor rekor renginde (GDD 03 §2 seri rengi).
                 style: record ? value.copyWith(color: colors.streak) : value,
@@ -399,10 +556,15 @@ class _Stats extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             flex: 5,
-            child: card(
-              l10n.moves,
-              _OneLine('${game.movesUsed}/${game.moveBudget}', style: value),
-            ),
+            child: middle != null
+                ? card(l10n.time, middle!)
+                : card(
+                    l10n.moves,
+                    _OneLine(
+                      '${game.movesUsed}/${game.moveBudget}',
+                      style: value,
+                    ),
+                  ),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -418,11 +580,12 @@ class _Stats extends StatelessWidget {
   }
 }
 
-/// Skor değeri: artınca sayarak yükselir, kısa bir "pulse" atar ve sağında
-/// kazanılan puan ("+72") yükselip kaybolur (GDD 04 §2.3). Azalınca (geri
-/// alma, yeni oyun) animasyonsuz değişir.
+/// Skor değeri: artınca (uçan puan varınca) sayarak yükselir ve kısa bir
+/// "pulse" atar (GDD 04 §2.3). Azalınca (geri alma, yeni oyun) animasyonsuz
+/// değişir.
 class _ScoreValue extends StatefulWidget {
   const _ScoreValue({
+    super.key,
     required this.score,
     required this.number,
     required this.style,
@@ -480,44 +643,20 @@ class _ScoreValueState extends State<_ScoreValue>
     builder: (context, _) {
       final t = _c.value;
       final animating = _c.isAnimating;
-      // Büyük kazanç daha belirgin atar (64 puanda tam güç).
-      final power = (_delta / 64).clamp(0.3, 1.0);
-      final pulse = animating && t < 0.4
-          ? 1 + 0.1 * power * sin(pi * t / 0.4)
-          : 1.0;
-      final value = SizedBox(
-        width: double.infinity,
-        child: _OneLine(widget.number.format(_shown), style: widget.style),
-      );
-      // Kart genişliğine yayılır ki "+72" sayının değil kartın sağında dursun.
-      return Stack(
-        clipBehavior: Clip.none,
-        fit: StackFit.passthrough,
-        children: [
-          Transform.scale(
-            scale: pulse,
-            alignment: AlignmentDirectional.centerStart,
-            child: value,
-          ),
-          if (animating && _delta > 0)
-            PositionedDirectional(
-              end: 0,
-              top: 4 - 22 * Curves.easeOut.transform(t),
-              child: Opacity(
-                opacity: t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4,
-                child: Text(
-                  '+${widget.number.format(_delta)}',
-                  textScaler: MediaQuery.textScalerOf(context)
-                      .clamp(maxScaleFactor: 1.3),
-                  style: widget.style.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    color: GameColors.of(context).accent,
-                  ),
-                ),
-              ),
-            ),
-        ],
+      // Puan varınca sayı belirgin biçimde büyüyüp söner ve kısa bir an
+      // vurgu renginde parlar. Büyük kazanç daha güçlü atar (64 puanda tam).
+      // Önceki %3'lük atış gözle görülmüyordu.
+      final power = (_delta / 64).clamp(0.0, 1.0);
+      final p = animating && t < 0.5 ? sin(pi * t / 0.5) : 0.0;
+      final accent = GameColors.of(context).accent;
+      final base = widget.style.color ?? accent;
+      return Transform.scale(
+        scale: 1 + (0.15 + 0.15 * power) * p,
+        alignment: AlignmentDirectional.centerStart,
+        child: _OneLine(
+          widget.number.format(_shown),
+          style: widget.style.copyWith(color: Color.lerp(base, accent, p)),
+        ),
       );
     },
   );
@@ -641,12 +780,15 @@ class _RuleIcons extends StatelessWidget {
 
 class _RuleCard extends StatelessWidget {
   const _RuleCard({
+    required this.timed,
     required this.rule,
     required this.game,
     required this.compact,
     required this.onTap,
   });
 
+  /// Süreli oyun: açıklamada hamle sayısı geçmez.
+  final bool timed;
   final DailyRule rule;
   final Game game;
 
@@ -659,7 +801,8 @@ class _RuleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = GameColors.of(context);
-    String? info = compact ? null : ruleInfo(l10n, rule);
+    final name = ruleName(l10n, rule);
+    String? info = compact ? null : ruleInfo(l10n, rule, timed: timed);
     if (rule == DailyRule.mixed) {
       final names = [
         for (final r in Rule.values)
@@ -672,11 +815,11 @@ class _RuleCard extends StatelessWidget {
       // Tek satır: simgeler ve (karışık günde) etkin kuralların adları.
       body = Row(
         children: [
-          _RuleIcons(rules: game.rules, rule: rule, size: 28),
+          _icon(28),
           const SizedBox(width: 10),
           Expanded(
             child: _OneLine(
-              info ?? ruleName(l10n, rule),
+              info ?? name,
               style: GoogleFonts.nunito(
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
@@ -687,7 +830,7 @@ class _RuleCard extends StatelessWidget {
         ],
       );
     } else {
-      body = _fullBody(l10n, colors, info);
+      body = _fullBody(l10n, colors, info, name);
     }
     return Material(
       color: Colors.transparent,
@@ -703,40 +846,47 @@ class _RuleCard extends StatelessWidget {
     );
   }
 
-  Widget _fullBody(AppLocalizations l10n, GameColors colors, String? info) =>
-      Row(
-        children: [
-          _RuleIcons(rules: game.rules, rule: rule, size: 36),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.ruleTitle(ruleName(l10n, rule)),
-                  style: GoogleFonts.nunito(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: colors.textPrimary,
-                  ),
-                ),
-                if (info != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    info,
-                    style: GoogleFonts.nunito(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: colors.textSecondary,
-                      height: 1.35,
-                    ),
-                  ),
-                ],
-              ],
+  Widget _icon(double size) =>
+      _RuleIcons(rules: game.rules, rule: rule, size: size);
+
+  Widget _fullBody(
+    AppLocalizations l10n,
+    GameColors colors,
+    String? info,
+    String name,
+  ) => Row(
+    children: [
+      _icon(36),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.ruleTitle(name),
+              style: GoogleFonts.nunito(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: colors.textPrimary,
+              ),
             ),
-          ),
-        ],
-      );
+            if (info != null) ...[
+              const SizedBox(height: 2),
+              Text(
+                info,
+                style: GoogleFonts.nunito(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: colors.textSecondary,
+                  height: 1.35,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ],
+  );
 }
 
 class _Footer extends StatelessWidget {
@@ -839,7 +989,11 @@ class _GameOver extends StatelessWidget {
     final number = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toString(),
     );
-    final reason = game.movesLeft <= 0 ? l10n.outOfMoves : l10n.noMovesLeft;
+    final reason = controller.timeUp
+        ? l10n.timeUp
+        : game.movesLeft <= 0
+        ? l10n.outOfMoves
+        : l10n.noMovesLeft;
     final detail = GoogleFonts.nunito(
       fontSize: 13,
       fontWeight: FontWeight.w600,
@@ -926,12 +1080,15 @@ class _GameOver extends StatelessWidget {
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _LipButton(
-            label: l10n.undo,
-            outlined: true,
-            onPressed: controller.undo,
-          ),
-          const SizedBox(width: 12),
+          // Zamana karşı modda geri alma yok.
+          if (controller.canUndo) ...[
+            _LipButton(
+              label: l10n.undo,
+              outlined: true,
+              onPressed: controller.undo,
+            ),
+            const SizedBox(width: 12),
+          ],
           _LipButton(
             label: l10n.newGame,
             onPressed: () => controller.newGame(),
@@ -1041,6 +1198,170 @@ class _Breakdown extends StatelessWidget {
                 ),
               ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Gösterilen saniye: yukarı yuvarlanır (0,3 sn kaldıysa "1").
+int _secondsLeft(Duration d) => (d.inMilliseconds + 999) ~/ 1000;
+
+/// "1:05" biçimi.
+String _clock(Duration d) {
+  final s = _secondsLeft(d);
+  return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+}
+
+/// SÜRE kartının değeri. Son 10 saniyede turuncu; ek süre kazanınca
+/// sayı yeşil parlayıp atar ve yanında "+2 sn" yükselip kaybolur.
+class _TimeValue extends StatefulWidget {
+  const _TimeValue({
+    required this.left,
+    required this.bonus,
+    required this.bonusCount,
+  });
+
+  final Duration left;
+  final Duration bonus;
+  final int bonusCount;
+
+  @override
+  State<_TimeValue> createState() => _TimeValueState();
+}
+
+class _TimeValueState extends State<_TimeValue>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  );
+
+  static const _bonusColor = Color(0xFF2FA866);
+
+  @override
+  void didUpdateWidget(_TimeValue old) {
+    super.didUpdateWidget(old);
+    if (widget.bonusCount > old.bonusCount &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = GameColors.of(context);
+    final low = _secondsLeft(widget.left) <= 10;
+    final base = low ? colors.streak : colors.textPrimary;
+    final style = GoogleFonts.nunito(
+      fontSize: 22,
+      fontWeight: FontWeight.w800,
+      color: base,
+      height: 1.2,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final t = _c.value;
+        final animating = _c.isAnimating;
+        final p = animating && t < 0.4 ? sin(pi * t / 0.4) : 0.0;
+        return Stack(
+          clipBehavior: Clip.none,
+          fit: StackFit.passthrough,
+          children: [
+            Transform.scale(
+              scale: 1 + 0.2 * p,
+              alignment: AlignmentDirectional.centerStart,
+              child: SizedBox(
+                width: double.infinity,
+                child: _OneLine(
+                  _clock(widget.left),
+                  style: style.copyWith(
+                    color: Color.lerp(base, _bonusColor, p),
+                  ),
+                ),
+              ),
+            ),
+            if (animating)
+              PositionedDirectional(
+                end: 0,
+                top: 2 - 22 * Curves.easeOut.transform(t),
+                child: Opacity(
+                  opacity: t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4,
+                  child: Text(
+                    l10n.timeBonus(widget.bonus.inSeconds),
+                    textScaler: MediaQuery.textScalerOf(context)
+                        .clamp(maxScaleFactor: 1.3),
+                    style: style.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                      color: _bonusColor,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Zamana karşı süre çubuğu: geçen süre dolar, son 10 saniyede turuncu.
+class _TimeBar extends StatelessWidget {
+  const _TimeBar({required this.left, required this.started});
+
+  final Duration left;
+  final bool started;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = GameColors.of(context);
+    final secs = _secondsLeft(left);
+    final low = started && secs <= 10;
+    final color = low ? colors.streak : colors.accent;
+    // Ek süreyle 90 sn'yi aşabilir; o zaman çubuk boş kalır.
+    final used = (1 - left.inMilliseconds / timedLimit.inMilliseconds).clamp(
+      0.0,
+      1.0,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(99),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: used),
+            duration: const Duration(milliseconds: 300),
+            builder: (context, v, _) => LinearProgressIndicator(
+              value: v,
+              minHeight: 6,
+              color: color,
+              backgroundColor: colors.surfaceMuted,
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          !started
+              ? l10n.timeStartsHint
+              : secs == 0
+              ? l10n.timeUp
+              : l10n.secondsLeft(secs),
+          style: GoogleFonts.nunito(
+            fontSize: 12,
+            fontWeight: low ? FontWeight.w800 : FontWeight.w600,
+            color: low ? colors.streak : colors.textSecondary,
+          ),
         ),
       ],
     );

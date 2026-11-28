@@ -4,6 +4,7 @@ import 'package:app/board/board_view.dart';
 import 'package:app/main.dart';
 import 'package:app/practice/practice_controller.dart';
 import 'package:app/practice/practice_screen.dart';
+import 'package:app/practice/score_flight.dart';
 import 'package:app/practice/score_records.dart';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,7 +55,7 @@ void main() {
       playToEnd(c);
       expect(c.isNewRecord, isFalse);
       final first = c.game.score;
-      expect(records.best(DailyRule.classic), first);
+      expect(records.best('classic'), first);
 
       c.newGame();
       expect(c.bestBefore, first);
@@ -62,7 +63,7 @@ void main() {
     });
 
     test('rekor kurala göre ayrı tutulur', () {
-      final records = MemoryScoreRecords({DailyRule.classic: 500});
+      final records = MemoryScoreRecords({'classic': 500});
       final c = PracticeController(
         random: Random(1),
         rule: DailyRule.walls,
@@ -82,7 +83,7 @@ void main() {
 
     final c = PracticeController(
       random: Random(42),
-      records: MemoryScoreRecords({DailyRule.classic: 1}),
+      records: MemoryScoreRecords({'classic': 1}),
     );
     addTearDown(c.dispose);
     await tester.pumpWidget(
@@ -131,5 +132,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(c.game.score, greaterThan(0));
+  });
+
+  testWidgets('Puan skor kartına uçar, varınca eklenir', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final c = PracticeController(random: Random(42));
+    addTearDown(c.dispose);
+    await tester.pumpWidget(GameApp(home: PracticeScreen(controller: c)));
+    await tester.pumpAndSettle();
+
+    // Puan getiren ilk kaydırmayı bul.
+    var before = 0;
+    for (var i = 0; i < 40 && c.game.score == before; i++) {
+      before = c.game.score;
+      final offset = [
+        const Offset(-200, 0),
+        const Offset(0, 200),
+        const Offset(200, 0),
+        const Offset(0, -200),
+      ][i % 4];
+      await tester.drag(find.byType(BoardView), offset);
+      if (c.game.score > before) break;
+      await tester.pumpAndSettle();
+    }
+    final gained = c.game.score - before;
+    expect(gained, greaterThan(0));
+
+    // Uçuş sürüyor: "+N" ekranda, skor kartı henüz eski değerde.
+    await tester.pump(const Duration(milliseconds: 100));
+    final layer = find.byType(ScoreFlightLayer);
+    expect(
+      find.descendant(of: layer, matching: find.text('+$gained')),
+      findsOneWidget,
+    );
+
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: layer, matching: find.textContaining('+')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
   });
 }

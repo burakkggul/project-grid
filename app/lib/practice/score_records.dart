@@ -2,26 +2,27 @@ import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Pratik modunda her günün kuralı için en iyi skor.
+/// Pratikte her kural ve sınır için en iyi skor. Anahtar: kuralın adı
+/// (`DailyRule.name`, ör. `classic`), süreliyse `.timed` ekli.
 abstract class ScoreRecords {
-  int best(DailyRule rule);
+  int best(String key);
 
   /// [score] rekoru geçtiyse kaydeder.
-  void submit(DailyRule rule, int score);
+  void submit(String key, int score);
 }
 
 /// Bellekte tutulan rekorlar. Testler ve kalıcı depo açılamazsa yedek.
 class MemoryScoreRecords implements ScoreRecords {
-  MemoryScoreRecords([Map<DailyRule, int>? initial]) : _best = {...?initial};
+  MemoryScoreRecords([Map<String, int>? initial]) : _best = {...?initial};
 
-  final Map<DailyRule, int> _best;
-
-  @override
-  int best(DailyRule rule) => _best[rule] ?? 0;
+  final Map<String, int> _best;
 
   @override
-  void submit(DailyRule rule, int score) {
-    if (score > best(rule)) _best[rule] = score;
+  int best(String key) => _best[key] ?? 0;
+
+  @override
+  void submit(String key, int score) {
+    if (score > best(key)) _best[key] = score;
   }
 }
 
@@ -31,14 +32,19 @@ class PrefsScoreRecords extends MemoryScoreRecords {
 
   final SharedPreferences _prefs;
 
-  static String _key(DailyRule rule) => 'practice.best.${rule.name}';
+  static String _prefsKey(String key) => 'practice.best.$key';
+
+  /// Bilinen anahtarlar: her kural, hamle sınırlı ve süreli.
+  static final _keys = [
+    for (final r in DailyRule.values) ...[r.name, '${r.name}.timed'],
+  ];
 
   /// Depo açılamazsa (ör. eklenti yok) bellekteki yedeğe düşer.
   static Future<ScoreRecords> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       return PrefsScoreRecords._(prefs, {
-        for (final r in DailyRule.values) r: ?prefs.getInt(_key(r)),
+        for (final k in _keys) k: ?prefs.getInt(_prefsKey(k)),
       });
     } on Object catch (e) {
       debugPrint('Rekorlar yüklenemedi: $e');
@@ -47,9 +53,9 @@ class PrefsScoreRecords extends MemoryScoreRecords {
   }
 
   @override
-  void submit(DailyRule rule, int score) {
-    if (score <= best(rule)) return;
-    super.submit(rule, score);
-    _prefs.setInt(_key(rule), score);
+  void submit(String key, int score) {
+    if (score <= best(key)) return;
+    super.submit(key, score);
+    _prefs.setInt(_prefsKey(key), score);
   }
 }

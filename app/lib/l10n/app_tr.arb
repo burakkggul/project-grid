@@ -38,5 +38,17 @@
   "breakdownMerges": "Birleşmeler",
   "breakdownMarks": "×2 bonusu",
   "breakdownCombo": "Kombo bonusu",
-  "breakdownStones": "Taş bonusu"
+  "breakdownStones": "Taş bonusu",
+  "time": "SÜRE",
+  "secondsLeft": "{count} sn kaldı",
+  "timeUp": "Süre doldu",
+  "timeBonus": "+{seconds} sn",
+  "timeStartsHint": "Süre ilk kaydırmanla başlar",
+  "limitMoves": "Hamle sınırı",
+  "limitTime": "90 saniye",
+  "movesInfo": "Her kuralın kendi hamle bütçesi var. Geri alma serbest.",
+  "timedInfo": "Hamle sınırı yok · büyük birleşme +2 sn, kombo +1 sn",
+  "timedSubtitle": "Süreli · çevrimdışı",
+  "ruleBigBoardInfoTimed": "5×5 tahta.",
+  "ruleMixedInfoTimed": "Rastgele iki kural."
 }

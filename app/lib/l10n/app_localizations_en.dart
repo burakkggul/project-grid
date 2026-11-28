@@ -148,4 +148,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get breakdownStones => 'Stone bonus';
+
+  @override
+  String get time => 'TIME';
+
+  @override
+  String secondsLeft(int count) {
+    return '$count s left';
+  }
+
+  @override
+  String get timeUp => 'Time\'s up';
+
+  @override
+  String timeBonus(int seconds) {
+    return '+$seconds s';
+  }
+
+  @override
+  String get timeStartsHint => 'Time starts with your first swipe';
+
+  @override
+  String get limitMoves => 'Move limit';
+
+  @override
+  String get limitTime => '90 seconds';
+
+  @override
+  String get movesInfo => 'Each rule has its own move budget. Undo is allowed.';
+
+  @override
+  String get timedInfo => 'No move limit · big merge +2 s, combo +1 s';
+
+  @override
+  String get timedSubtitle => 'Timed · offline';
+
+  @override
+  String get ruleBigBoardInfoTimed => '5×5 board.';
+
+  @override
+  String get ruleMixedInfoTimed => 'Two random rules.';
 }

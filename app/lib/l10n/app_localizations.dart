@@ -331,6 +331,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stone bonus'**
   String get breakdownStones;
+
+  /// No description provided for @time.
+  ///
+  /// In en, this message translates to:
+  /// **'TIME'**
+  String get time;
+
+  /// No description provided for @secondsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} s left'**
+  String secondsLeft(int count);
+
+  /// No description provided for @timeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Time\'s up'**
+  String get timeUp;
+
+  /// No description provided for @timeBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'+{seconds} s'**
+  String timeBonus(int seconds);
+
+  /// No description provided for @timeStartsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Time starts with your first swipe'**
+  String get timeStartsHint;
+
+  /// No description provided for @limitMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'Move limit'**
+  String get limitMoves;
+
+  /// No description provided for @limitTime.
+  ///
+  /// In en, this message translates to:
+  /// **'90 seconds'**
+  String get limitTime;
+
+  /// No description provided for @movesInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Each rule has its own move budget. Undo is allowed.'**
+  String get movesInfo;
+
+  /// No description provided for @timedInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'No move limit · big merge +2 s, combo +1 s'**
+  String get timedInfo;
+
+  /// No description provided for @timedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed · offline'**
+  String get timedSubtitle;
+
+  /// No description provided for @ruleBigBoardInfoTimed.
+  ///
+  /// In en, this message translates to:
+  /// **'5×5 board.'**
+  String get ruleBigBoardInfoTimed;
+
+  /// No description provided for @ruleMixedInfoTimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Two random rules.'**
+  String get ruleMixedInfoTimed;
 }
 
 class _AppLocalizationsDelegate

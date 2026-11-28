@@ -90,5 +90,31 @@
   "breakdownMerges": "Merges",
   "breakdownMarks": "×2 bonus",
   "breakdownCombo": "Combo bonus",
-  "breakdownStones": "Stone bonus"
+  "breakdownStones": "Stone bonus",
+  "time": "TIME",
+  "secondsLeft": "{count} s left",
+  "@secondsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeUp": "Time's up",
+  "timeBonus": "+{seconds} s",
+  "@timeBonus": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "timeStartsHint": "Time starts with your first swipe",
+  "limitMoves": "Move limit",
+  "limitTime": "90 seconds",
+  "movesInfo": "Each rule has its own move budget. Undo is allowed.",
+  "timedInfo": "No move limit · big merge +2 s, combo +1 s",
+  "timedSubtitle": "Timed · offline",
+  "ruleBigBoardInfoTimed": "5×5 board.",
+  "ruleMixedInfoTimed": "Two random rules."
 }

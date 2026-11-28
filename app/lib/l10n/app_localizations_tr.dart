@@ -142,4 +142,46 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get breakdownStones => 'Taş bonusu';
+
+  @override
+  String get time => 'SÜRE';
+
+  @override
+  String secondsLeft(int count) {
+    return '$count sn kaldı';
+  }
+
+  @override
+  String get timeUp => 'Süre doldu';
+
+  @override
+  String timeBonus(int seconds) {
+    return '+$seconds sn';
+  }
+
+  @override
+  String get timeStartsHint => 'Süre ilk kaydırmanla başlar';
+
+  @override
+  String get limitMoves => 'Hamle sınırı';
+
+  @override
+  String get limitTime => '90 saniye';
+
+  @override
+  String get movesInfo =>
+      'Her kuralın kendi hamle bütçesi var. Geri alma serbest.';
+
+  @override
+  String get timedInfo =>
+      'Hamle sınırı yok · büyük birleşme +2 sn, kombo +1 sn';
+
+  @override
+  String get timedSubtitle => 'Süreli · çevrimdışı';
+
+  @override
+  String get ruleBigBoardInfoTimed => '5×5 tahta.';
+
+  @override
+  String get ruleMixedInfoTimed => 'Rastgele iki kural.';
 }
