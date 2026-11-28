@@ -10,10 +10,13 @@ void main() {
 }
 
 class GameApp extends StatelessWidget {
-  const GameApp({super.key, this.home});
+  const GameApp({super.key, this.home, this.locale});
 
   /// Testlerde farklı bir başlangıç ekranı vermek için.
   final Widget? home;
+
+  /// Testlerde dili sabitlemek için. Uygulamada cihaz dili kullanılır.
+  final Locale? locale;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +25,15 @@ class GameApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: _theme(Brightness.light, GameColors.light),
       darkTheme: _theme(Brightness.dark, GameColors.dark),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      locale: locale,
+      // `AppLocalizations.localizationsDelegates` kullanılmaz: gen-l10n oraya
+      // flutter_localizations'ın delegelerini koyuyor, onlar da material_ui'nin
+      // MaterialLocalizations türünü sağlamıyor. Sonuçta İngilizce dışındaki
+      // dillerde (ör. Türkçe) showModalBottomSheet gibi bileşenler çöküyordu.
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: home ?? const PracticeScreen(),
     );
