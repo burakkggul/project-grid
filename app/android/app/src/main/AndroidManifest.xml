@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Nunito fontu ve M2 sonrası sunucu bağlantısı için. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Hamle titreşimleri (GDD 04 §3). Normal izin, kullanıcıya sorulmaz. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <application
         android:label="Merge (dev)"
         android:name="${applicationName}"
