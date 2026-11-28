@@ -21,7 +21,8 @@ void main() {
       (3, '2 2 2 _', Direction.right, '_ _ 2 4', 4),
       (4, '2 W 2 2', Direction.left, '2 W 4 _', 4),
       (5, '* 8 _ _', Direction.right, '_ _ _ 16', 16),
-      (6, '4x 4 _ _', Direction.left, '8 _ _ _', 16),
+      (6, '4x 4 _ _', Direction.left, '8x _ _ _', 16),
+      (10, '8x 8x 4 4x', Direction.left, '16x 8x _ _', 120),
       (7, '2 S 2 _', Direction.left, '2 S 2 _', null),
       (8, '_ 2 S 2', Direction.left, '2 S 2 _', 0),
       (9, '2 2 2 2', Direction.left, '4 4 _ _', 12),
@@ -50,11 +51,26 @@ void main() {
       expect(merge('S', '*'), isNull);
       expect(merge('2', 'S'), isNull);
     });
-    test('işaret birleşim karesine geçmez, puanı çarpar', () {
+    test('işaret puanı çarpar ve birleşim karesine geçer', () {
       expect(mergeCells(parseCell('4x'), parseCell('4'))!.points, 16);
       expect(mergeCells(parseCell('4x'), parseCell('4x'))!.points, 32);
       expect(mergeCells(parseCell('4x'), parseCell('*'))!.points, 16);
-      expect(merge('4x', '4x'), const Tile(8));
+      expect(merge('4x', '4'), const Tile(8, marked: true));
+      expect(merge('4', '*'), const Tile(8));
+      // İki işaret tek işarete iner.
+      expect(merge('4x', '4x'), const Tile(8, marked: true));
+      expect(merge('*', '16x'), const Tile(32, marked: true));
+    });
+    test('işaretli kare büyüdükçe her birleşmede puanı katlar', () {
+      var b = _row('2x 2 4 8');
+      final scores = <int>[];
+      for (var i = 0; i < 3; i++) {
+        final r = slide(b, Direction.left);
+        scores.add(_moveScore(r));
+        b = r.board;
+      }
+      expect(_firstRow(b), '16x _ _ _');
+      expect(scores, [8, 16, 32]);
     });
   });
 

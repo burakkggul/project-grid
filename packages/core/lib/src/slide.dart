@@ -162,7 +162,9 @@ void _slideSegment(
 
 /// İki öğenin birleşme sonucu (GDD 01 §4). Birleşemiyorlarsa `null`.
 ///
-/// ×2 işaretleri birleşim karesine geçmez; yalnızca puanı çarpar.
+/// ×2 işareti birleşim karesine geçer: çiftte en az bir işaretli kare varsa
+/// sonuç da işaretlidir (iki işaret tek işarete iner). Puanı her işaret
+/// ikiye katlar.
 ({Tile tile, int points})? mergeCells(Cell a, Cell b) {
   final int value;
   switch ((a, b)) {
@@ -176,7 +178,10 @@ void _slideSegment(
       return null;
   }
   final marks = _isMarked(a) + _isMarked(b);
-  return (tile: Tile(value), points: value * (1 << marks));
+  return (
+    tile: Tile(value, marked: marks > 0),
+    points: value * (1 << marks),
+  );
 }
 
 int _isMarked(Cell cell) => cell is Tile && cell.marked ? 1 : 0;
