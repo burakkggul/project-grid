@@ -54,7 +54,7 @@
   "ruleMixed": "Mixed",
   "ruleClassicInfo": "No twists. Merge equal tiles.",
   "ruleWallsInfo": "Fixed walls split rows and columns.",
-  "ruleMultiplierInfo": "Every 8th tile carries ×2: merging it doubles the points.",
+  "ruleMultiplierInfo": "Every 8th tile carries ×2. The mark stays on the merged tile: grow it to multiply points.",
   "ruleStonesInfo": "Stones slide but never merge. Merge next to a stone twice to break it.",
   "ruleJokerInfo": "Every 12th tile is a joker ★ that merges with any number.",
   "ruleBigBoardInfo": "5×5 board, 90 moves.",
@@ -77,5 +77,18 @@
         "type": "String"
       }
     }
-  }
+  },
+  "newRecord": "New record!",
+  "bestScore": "Best: {score}",
+  "@bestScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "breakdownMerges": "Merges",
+  "breakdownMarks": "×2 bonus",
+  "breakdownCombo": "Combo bonus",
+  "breakdownStones": "Stone bonus"
 }

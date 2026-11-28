@@ -88,7 +88,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ruleMultiplierInfo =>
-      'Her 8. karede ×2 var: birleşince puanı ikiye katlar.';
+      'Her 8. karede ×2 var. İşaret birleşince büyüyen kareye geçer: büyüt, puanı katla.';
 
   @override
   String get ruleStonesInfo =>
@@ -122,4 +122,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String ruleTitle(String name) {
     return 'Kural: $name';
   }
+
+  @override
+  String get newRecord => 'Yeni rekor!';
+
+  @override
+  String bestScore(String score) {
+    return 'Rekor: $score';
+  }
+
+  @override
+  String get breakdownMerges => 'Birleşmeler';
+
+  @override
+  String get breakdownMarks => '×2 bonusu';
+
+  @override
+  String get breakdownCombo => 'Kombo bonusu';
+
+  @override
+  String get breakdownStones => 'Taş bonusu';
 }

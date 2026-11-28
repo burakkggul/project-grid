@@ -239,7 +239,7 @@ abstract class AppLocalizations {
   /// No description provided for @ruleMultiplierInfo.
   ///
   /// In en, this message translates to:
-  /// **'Every 8th tile carries ×2: merging it doubles the points.'**
+  /// **'Every 8th tile carries ×2. The mark stays on the merged tile: grow it to multiply points.'**
   String get ruleMultiplierInfo;
 
   /// No description provided for @ruleStonesInfo.
@@ -295,6 +295,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rule: {name}'**
   String ruleTitle(String name);
+
+  /// No description provided for @newRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'New record!'**
+  String get newRecord;
+
+  /// No description provided for @bestScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Best: {score}'**
+  String bestScore(String score);
+
+  /// No description provided for @breakdownMerges.
+  ///
+  /// In en, this message translates to:
+  /// **'Merges'**
+  String get breakdownMerges;
+
+  /// No description provided for @breakdownMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'×2 bonus'**
+  String get breakdownMarks;
+
+  /// No description provided for @breakdownCombo.
+  ///
+  /// In en, this message translates to:
+  /// **'Combo bonus'**
+  String get breakdownCombo;
+
+  /// No description provided for @breakdownStones.
+  ///
+  /// In en, this message translates to:
+  /// **'Stone bonus'**
+  String get breakdownStones;
 }
 
 class _AppLocalizationsDelegate

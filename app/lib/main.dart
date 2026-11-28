@@ -3,20 +3,26 @@ import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
 import 'practice/practice_screen.dart';
+import 'practice/score_records.dart';
 import 'theme/game_colors.dart';
 
-void main() {
-  runApp(const GameApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final records = await PrefsScoreRecords.load();
+  runApp(GameApp(records: records));
 }
 
 class GameApp extends StatelessWidget {
-  const GameApp({super.key, this.home, this.locale});
+  const GameApp({super.key, this.home, this.locale, this.records});
 
   /// Testlerde farklı bir başlangıç ekranı vermek için.
   final Widget? home;
 
   /// Testlerde dili sabitlemek için. Uygulamada cihaz dili kullanılır.
   final Locale? locale;
+
+  /// Pratik rekorları. Verilmezse yalnızca bellekte tutulur.
+  final ScoreRecords? records;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +41,7 @@ class GameApp extends StatelessWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: home ?? const PracticeScreen(),
+      home: home ?? PracticeScreen(records: records),
     );
   }
 }

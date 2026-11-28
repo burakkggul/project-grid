@@ -56,6 +56,19 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   );
   _Popup? _popupData;
 
+  /// Büyük kombo (k ≥ 3) ya da rekor anında tahtanın kısa "zıplaması".
+  late final AnimationController _bump = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 240),
+  );
+
+  /// "Yeni rekor!" rozeti. Kombo rozeti varsa onun ardından gelir.
+  late final AnimationController _record = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1000),
+  );
+  Duration _recordDelay = Duration.zero;
+
   Offset _drag = Offset.zero;
   bool _dragUsed = false;
 
@@ -86,6 +99,8 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     _move.dispose();
     _shake.dispose();
     _popup.dispose();
+    _bump.dispose();
+    _record.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -115,6 +130,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   }
 
   void _apply(Direction dir) {
+    final wasRecord = _c.isNewRecord;
     final outcome = _c.move(dir);
     widget.onMove?.call(outcome);
     if (!outcome.valid) {
@@ -129,9 +145,23 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
       _popupData = _Popup.from(outcome);
     });
     if (_popupData != null) _popup.forward(from: 0);
+    final record = !wasRecord && _c.isNewRecord;
+    if (!_reduceMotion && (outcome.combo >= 3 || record)) {
+      _bump.forward(from: 0);
+    }
+    if (record) _showRecord(afterCombo: outcome.combo >= 2);
     _move
       ..duration = Duration(milliseconds: timing.total.round())
       ..forward(from: 0);
+  }
+
+  Future<void> _showRecord({required bool afterCombo}) async {
+    _recordDelay = afterCombo && !_reduceMotion
+        ? const Duration(milliseconds: 600)
+        : Duration.zero;
+    _record.value = 0;
+    if (_recordDelay > Duration.zero) await Future.delayed(_recordDelay);
+    if (mounted) _record.forward(from: 0);
   }
 
   /// Kayma bittiyse bekleyen hamleyi hemen oyna: efekt son karesine atlar
@@ -243,15 +273,18 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
               );
 
               return AnimatedBuilder(
-                animation: _shake,
+                animation: Listenable.merge([_shake, _bump]),
                 builder: (context, child) {
                   final v = _shake.value;
                   final dx = _shake.isAnimating
                       ? sin(v * pi * 4) * 4 * (1 - v)
                       : 0.0;
+                  final bump = _bump.isAnimating
+                      ? 1 + 0.025 * sin(pi * _bump.value)
+                      : 1.0;
                   return Transform.translate(
                     offset: Offset(dx, 0),
-                    child: child,
+                    child: Transform.scale(scale: bump, child: child),
                   );
                 },
                 child: Container(
@@ -291,7 +324,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
                       Positioned.fill(
                         child: IgnorePointer(
                           child: AnimatedBuilder(
-                            animation: _popup,
+                            animation: Listenable.merge([_popup, _record]),
                             builder: (context, _) =>
                                 _popupLayer(at, tile, colors),
                           ),
@@ -378,11 +411,14 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   /// "+16" puan yazısı (500 ms) ve kombo rozeti (600 ms), GDD 04 §2.3.
   Widget _popupLayer(Offset Function(Pos) at, double tile, GameColors colors) {
     final data = _popupData;
-    if (data == null || !_popup.isAnimating) return const SizedBox.shrink();
-    final ms = _popup.value * 600;
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toString();
     final children = <Widget>[];
+    if (_record.isAnimating) children.add(_recordBadge(l10n, colors));
+    if (data == null || !_popup.isAnimating) {
+      return Stack(clipBehavior: Clip.none, children: children);
+    }
+    final ms = _popup.value * 600;
+    final locale = Localizations.localeOf(context).toString();
 
     // Kombo varsa puan rozetin içinde yazar (Figma: "Kombo ×1,5 +18").
     if (ms <= 500 && data.combo < 2) {
@@ -402,9 +438,7 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
               style: GoogleFonts.nunito(
                 fontSize: tile * 0.3,
                 fontWeight: FontWeight.w900,
-                color: data.golden
-                    ? const Color(0xFFE0A100)
-                    : colors.textPrimary,
+                color: data.golden ? _goldText : colors.textPrimary,
                 shadows: [
                   Shadow(
                     color: colors.bg.withValues(alpha: 0.9),
@@ -420,7 +454,14 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
 
     if (data.combo >= 2) {
       final p = ms / 600;
-      final grow = 1 + 0.06 * (data.combo - 2).clamp(0, 3);
+      // Kademeler: k=2 sade, k=3 turuncu, k≥4 altın ve parlak.
+      final tier = (data.combo - 2).clamp(0, 2);
+      final grow = 1 + 0.08 * (data.combo - 2).clamp(0, 3);
+      final (Color bg, Color fg) = switch (tier) {
+        0 => (colors.accent, colors.onAccent),
+        1 => (colors.streak, Colors.white),
+        _ => (_gold, TileColors.textDark),
+      };
       final scale =
           (p < 0.15 ? Curves.easeOutBack.transform(p / 0.15) : 1.0) * grow;
       final multiplier = NumberFormat(
@@ -441,8 +482,15 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
                   vertical: 7,
                 ),
                 decoration: BoxDecoration(
-                  color: colors.accent,
+                  color: bg,
                   borderRadius: BorderRadius.circular(999),
+                  boxShadow: [
+                    if (tier > 0)
+                      BoxShadow(
+                        color: bg.withValues(alpha: tier == 2 ? 0.7 : 0.4),
+                        blurRadius: tier == 2 ? 18 : 10,
+                      ),
+                  ],
                 ),
                 child: Text(
                   '${l10n.combo(multiplier)}  +$points',
@@ -452,9 +500,9 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
                   maxLines: 1,
                   softWrap: false,
                   style: GoogleFonts.nunito(
-                    fontSize: 15,
+                    fontSize: 15 + 1.5 * tier,
                     fontWeight: FontWeight.w900,
-                    color: colors.onAccent,
+                    color: fg,
                   ),
                 ),
               ),
@@ -465,7 +513,51 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
     }
     return Stack(clipBehavior: Clip.none, children: children);
   }
+
+  /// "Yeni rekor!" rozeti: tahtanın üstünde iner, kısa durur, kaybolur.
+  Widget _recordBadge(AppLocalizations l10n, GameColors colors) {
+    final p = _record.value;
+    final scale = p < 0.2 ? Curves.easeOutBack.transform(p / 0.2) : 1.0;
+    return Align(
+      alignment: const Alignment(0, -1.2),
+      child: Opacity(
+        opacity: p < 0.8 ? 1 : 1 - (p - 0.8) / 0.2,
+        child: Transform.scale(
+          scale: scale,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+            decoration: BoxDecoration(
+              color: colors.streak,
+              borderRadius: BorderRadius.circular(999),
+              boxShadow: [
+                BoxShadow(
+                  color: colors.streak.withValues(alpha: 0.5),
+                  blurRadius: 14,
+                ),
+              ],
+            ),
+            child: Text(
+              '★ ${l10n.newRecord}',
+              textScaler: MediaQuery.textScalerOf(context)
+                  .clamp(maxScaleFactor: 1.3),
+              maxLines: 1,
+              softWrap: false,
+              style: GoogleFonts.nunito(
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
+
+/// ×2 rozeti ve büyük kombo rengi.
+const _gold = Color(0xFFFFC83D);
+const _goldText = Color(0xFFE0A100);
 
 class _Popup {
   const _Popup({

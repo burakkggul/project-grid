@@ -23,7 +23,7 @@
   "ruleMixed": "Karışık",
   "ruleClassicInfo": "Sürpriz yok. Eş kareleri birleştir.",
   "ruleWallsInfo": "Sabit duvarlar satır ve sütunları böler.",
-  "ruleMultiplierInfo": "Her 8. karede ×2 var: birleşince puanı ikiye katlar.",
+  "ruleMultiplierInfo": "Her 8. karede ×2 var. İşaret birleşince büyüyen kareye geçer: büyüt, puanı katla.",
   "ruleStonesInfo": "Taşlar kayar ama birleşmez. Yanında iki kez birleştirme yaparak kır.",
   "ruleJokerInfo": "Her 12. kare, herhangi bir sayıyla birleşen joker ★.",
   "ruleBigBoardInfo": "5×5 tahta, 90 hamle.",
@@ -32,5 +32,11 @@
   "nextLabel": "SIRADAKİ",
   "movesLeft": "{count} hamle kaldı",
   "swipeHint": "Kaydırarak oyna · geçersiz hamle sayılmaz",
-  "ruleTitle": "Kural: {name}"
+  "ruleTitle": "Kural: {name}",
+  "newRecord": "Yeni rekor!",
+  "bestScore": "Rekor: {score}",
+  "breakdownMerges": "Birleşmeler",
+  "breakdownMarks": "×2 bonusu",
+  "breakdownCombo": "Kombo bonusu",
+  "breakdownStones": "Taş bonusu"
 }

@@ -11,22 +11,27 @@ import '../feedback/haptics.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/game_colors.dart';
 import 'practice_controller.dart';
+import 'score_records.dart';
 
 /// Pratik modu: rastgele seed, istenen günün kuralı, geri alma serbest.
 /// Yerleşim Figma "Game" ekranını izler (başlık, istatistik kartları,
 /// hamle çubuğu, kural kartı, tahta).
 class PracticeScreen extends StatefulWidget {
-  const PracticeScreen({super.key, this.controller});
+  const PracticeScreen({super.key, this.controller, this.records});
 
   /// Testlerde sabit seed'li bir denetleyici vermek için.
   final PracticeController? controller;
+
+  /// [controller] verilmediğinde yeni denetleyicinin rekor deposu.
+  final ScoreRecords? records;
 
   @override
   State<PracticeScreen> createState() => _PracticeScreenState();
 }
 
 class _PracticeScreenState extends State<PracticeScreen> {
-  late final PracticeController _c = widget.controller ?? PracticeController();
+  late final PracticeController _c =
+      widget.controller ?? PracticeController(records: widget.records);
 
   @override
   void dispose() {
@@ -83,7 +88,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                 ),
                               ),
                               SizedBox(height: compact ? 10 : 16),
-                              _Stats(game: _c.game),
+                              _Stats(game: _c.game, record: _c.isNewRecord),
                               SizedBox(height: compact ? 10 : 14),
                               _MovesBar(game: _c.game),
                               // Kompakt düzende kural adı zaten başlıkta;
@@ -337,9 +342,12 @@ class _Header extends StatelessWidget {
 
 /// Skor, hamle ve sıradaki kare kartları.
 class _Stats extends StatelessWidget {
-  const _Stats({required this.game});
+  const _Stats({required this.game, required this.record});
 
   final Game game;
+
+  /// Bu oyun önceki rekoru geçti mi?
+  final bool record;
 
   @override
   Widget build(BuildContext context) {
@@ -380,7 +388,12 @@ class _Stats extends StatelessWidget {
             flex: 5,
             child: card(
               l10n.score,
-              _OneLine(number.format(game.score), style: value),
+              _ScoreValue(
+                score: game.score,
+                number: number,
+                // Rekor geçilince skor rekor renginde (GDD 03 §2 seri rengi).
+                style: record ? value.copyWith(color: colors.streak) : value,
+              ),
             ),
           ),
           const SizedBox(width: 8),
@@ -403,6 +416,111 @@ class _Stats extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Skor değeri: artınca sayarak yükselir, kısa bir "pulse" atar ve sağında
+/// kazanılan puan ("+72") yükselip kaybolur (GDD 04 §2.3). Azalınca (geri
+/// alma, yeni oyun) animasyonsuz değişir.
+class _ScoreValue extends StatefulWidget {
+  const _ScoreValue({
+    required this.score,
+    required this.number,
+    required this.style,
+  });
+
+  final int score;
+  final NumberFormat number;
+  final TextStyle style;
+
+  @override
+  State<_ScoreValue> createState() => _ScoreValueState();
+}
+
+class _ScoreValueState extends State<_ScoreValue>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
+  );
+  late int _from = widget.score;
+  int _delta = 0;
+
+  @override
+  void didUpdateWidget(_ScoreValue old) {
+    super.didUpdateWidget(old);
+    if (widget.score == old.score) return;
+    if (widget.score < old.score || MediaQuery.disableAnimationsOf(context)) {
+      _c.value = 1;
+      _from = widget.score;
+      _delta = 0;
+      return;
+    }
+    _from = _shown;
+    _delta = widget.score - old.score;
+    _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  /// Sayım ilk 450 ms'de biter.
+  double get _countT =>
+      Curves.easeOutCubic.transform((_c.value / 0.75).clamp(0.0, 1.0));
+
+  int get _shown => _c.isAnimating
+      ? (_from + (widget.score - _from) * _countT).round()
+      : widget.score;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    builder: (context, _) {
+      final t = _c.value;
+      final animating = _c.isAnimating;
+      // Büyük kazanç daha belirgin atar (64 puanda tam güç).
+      final power = (_delta / 64).clamp(0.3, 1.0);
+      final pulse = animating && t < 0.4
+          ? 1 + 0.1 * power * sin(pi * t / 0.4)
+          : 1.0;
+      final value = SizedBox(
+        width: double.infinity,
+        child: _OneLine(widget.number.format(_shown), style: widget.style),
+      );
+      // Kart genişliğine yayılır ki "+72" sayının değil kartın sağında dursun.
+      return Stack(
+        clipBehavior: Clip.none,
+        fit: StackFit.passthrough,
+        children: [
+          Transform.scale(
+            scale: pulse,
+            alignment: AlignmentDirectional.centerStart,
+            child: value,
+          ),
+          if (animating && _delta > 0)
+            PositionedDirectional(
+              end: 0,
+              top: 4 - 22 * Curves.easeOut.transform(t),
+              child: Opacity(
+                opacity: t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4,
+                child: Text(
+                  '+${widget.number.format(_delta)}',
+                  textScaler: MediaQuery.textScalerOf(context)
+                      .clamp(maxScaleFactor: 1.3),
+                  style: widget.style.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: GameColors.of(context).accent,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
 }
 
 /// Kullanılan hamle çubuğu. Son 10 hamlede vurgu rengine döner (GDD 03 §2).
@@ -742,7 +860,15 @@ class _GameOver extends StatelessWidget {
         maxScaleFactor: 1.5,
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: _gameOverContent(l10n, colors, game, number, reason, detail),
+          child: _gameOverContent(
+            l10n,
+            colors,
+            game,
+            number,
+            reason,
+            detail,
+            reduceMotion: MediaQuery.disableAnimationsOf(context),
+          ),
         ),
       ),
     );
@@ -754,21 +880,44 @@ class _GameOver extends StatelessWidget {
     Game game,
     NumberFormat number,
     String reason,
-    TextStyle detail,
-  ) => Column(
+    TextStyle detail, {
+    required bool reduceMotion,
+  }) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
       Text('${l10n.gameOver} · $reason', style: _label(colors)),
       const SizedBox(height: 6),
-      Text(
-        number.format(game.score),
-        style: GoogleFonts.nunito(
-          fontSize: 52,
-          fontWeight: FontWeight.w900,
-          color: colors.textPrimary,
-          height: 1.1,
+      // Skor sayarak yükselir (GDD 04 §2.3, oyun sonu).
+      TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: game.score.toDouble()),
+        duration: reduceMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 700),
+        curve: Curves.easeOutCubic,
+        builder: (context, v, _) => Text(
+          number.format(v.round()),
+          style: GoogleFonts.nunito(
+            fontSize: 52,
+            fontWeight: FontWeight.w900,
+            color: controller.isNewRecord ? colors.streak : colors.textPrimary,
+            height: 1.1,
+          ),
         ),
       ),
+      if (controller.isNewRecord)
+        _RecordStamp(label: '★ ${l10n.newRecord}', reduceMotion: reduceMotion)
+      else if (controller.bestBefore > 0)
+        Text(
+          l10n.bestScore(number.format(controller.bestBefore)),
+          style: detail.copyWith(fontWeight: FontWeight.w800),
+        ),
+      const SizedBox(height: 10),
+      _Breakdown(
+        breakdown: controller.breakdown,
+        number: number,
+        colors: colors,
+      ),
+      const SizedBox(height: 10),
       Text(l10n.maxTile(number.format(game.maxTile)), style: detail),
       if (game.rules.contains(Rule.stones))
         Text(l10n.stonesBroken(game.stonesBroken), style: detail),
@@ -791,4 +940,109 @@ class _GameOver extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// "Yeni rekor!" damgası: büyükten küçülerek yerine oturur (GDD 04 §2.3).
+class _RecordStamp extends StatelessWidget {
+  const _RecordStamp({required this.label, required this.reduceMotion});
+
+  final String label;
+  final bool reduceMotion;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = GameColors.of(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: reduceMotion ? 1 : 0, end: 1),
+      duration: const Duration(milliseconds: 900),
+      builder: (context, t, child) {
+        // Sayım bitene kadar bekler, sonra 1,6 kattan "damga" gibi iner.
+        final p = ((t - 0.6) / 0.4).clamp(0.0, 1.0);
+        return Opacity(
+          opacity: p,
+          child: Transform.scale(
+            scale: 1.6 - 0.6 * Curves.easeOutBack.transform(p),
+            child: Transform.rotate(angle: -0.06, child: child),
+          ),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(top: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        decoration: BoxDecoration(
+          border: Border.all(color: colors.streak, width: 2),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.nunito(
+            fontSize: 15,
+            fontWeight: FontWeight.w900,
+            color: colors.streak,
+            letterSpacing: 0.5,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Skorun nereden geldiği. Sıfır olan satırlar gösterilmez.
+class _Breakdown extends StatelessWidget {
+  const _Breakdown({
+    required this.breakdown,
+    required this.number,
+    required this.colors,
+  });
+
+  final ScoreBreakdown breakdown;
+  final NumberFormat number;
+  final GameColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final rows = [
+      (l10n.breakdownMerges, breakdown.merges, false),
+      (l10n.breakdownMarks, breakdown.marks, true),
+      (l10n.breakdownCombo, breakdown.combo, true),
+      (l10n.breakdownStones, breakdown.stones, true),
+    ];
+    final style = GoogleFonts.nunito(
+      fontSize: 13,
+      fontWeight: FontWeight.w700,
+      color: colors.textSecondary,
+    );
+    final shown = [
+      for (final r in rows)
+        if (r.$2 > 0) r,
+    ];
+    // Yan yana iki sütun: etiketler solda, sayılar sağa yaslı. İkisi de
+    // içeriği kadar geniş; satır yükseklikleri aynı stil sayesinde eşit.
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final (label, _, _) in shown) Text(label, style: style),
+          ],
+        ),
+        const SizedBox(width: 24),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final (_, value, bonus) in shown)
+              Text(
+                '${bonus ? '+' : ''}${number.format(value)}',
+                style: style.copyWith(
+                  fontWeight: FontWeight.w900,
+                  color: bonus ? colors.accent : colors.textPrimary,
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }

@@ -88,7 +88,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ruleMultiplierInfo =>
-      'Every 8th tile carries ×2: merging it doubles the points.';
+      'Every 8th tile carries ×2. The mark stays on the merged tile: grow it to multiply points.';
 
   @override
   String get ruleStonesInfo =>
@@ -128,4 +128,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String ruleTitle(String name) {
     return 'Rule: $name';
   }
+
+  @override
+  String get newRecord => 'New record!';
+
+  @override
+  String bestScore(String score) {
+    return 'Best: $score';
+  }
+
+  @override
+  String get breakdownMerges => 'Merges';
+
+  @override
+  String get breakdownMarks => '×2 bonus';
+
+  @override
+  String get breakdownCombo => 'Combo bonus';
+
+  @override
+  String get breakdownStones => 'Stone bonus';
 }
