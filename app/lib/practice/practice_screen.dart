@@ -306,7 +306,13 @@ class _Stats extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: _label(colors), maxLines: 1),
+          // Dar kartta (ör. "SIRADAKİ", büyük sistem yazısı) kesilmek
+          // yerine sığacak kadar küçülür; sığıyorsa boyutu değişmez.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(label, style: _label(colors), maxLines: 1),
+          ),
           const SizedBox(height: 6),
           child,
         ],

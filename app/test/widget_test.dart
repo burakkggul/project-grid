@@ -5,6 +5,7 @@ import 'package:core/core.dart';
 import 'package:app/main.dart';
 import 'package:app/practice/practice_controller.dart';
 import 'package:app/practice/practice_screen.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -82,4 +83,32 @@ void main() {
       controller.dispose();
     });
   }
+
+  // Regresyon: Türkçede dar "SIRADAKİ" kartında etiket kesiliyordu.
+  testWidgets('İstatistik etiketleri dar ekranda kesilmez (tr)', (
+    tester,
+  ) async {
+    // Galaxy A53'ten dar: 360 dp genişlik, büyük sistem yazısı.
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    final controller = PracticeController(random: Random(42));
+    await tester.pumpWidget(
+      GameApp(
+        locale: const Locale('tr'),
+        home: PracticeScreen(controller: controller),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (final label in const ['SKOR', 'HAMLE', 'SIRADAKİ']) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
+      expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+    }
+
+    controller.dispose();
+  });
 }
