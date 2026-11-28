@@ -446,6 +446,11 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
                 ),
                 child: Text(
                   '${l10n.combo(multiplier)}  +$points',
+                  // Tahtanın üstündeki dar boşluğa sığmalı (GDD 03 §6).
+                  textScaler: MediaQuery.textScalerOf(context)
+                      .clamp(maxScaleFactor: 1.3),
+                  maxLines: 1,
+                  softWrap: false,
                   style: GoogleFonts.nunito(
                     fontSize: 15,
                     fontWeight: FontWeight.w900,
