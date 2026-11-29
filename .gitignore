@@ -4,3 +4,6 @@ build/
 coverage/
 *.iml
 .idea/
+
+# Python
+__pycache__/
