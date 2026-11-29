@@ -1,0 +1,51 @@
+# Ikizle backend: Spring + PostgreSQL + Redis (GDD 05 §4.3).
+# Beta evdeki sunucuda, canlı Türkiye'de bir VPS'te aynı dosyayla çalışır.
+#
+#   cp .env.example .env   # şifreleri doldur
+#   docker compose up -d --build
+#
+# Sunucu yalnızca 127.0.0.1:8080'de dinler; dışarıya ters vekil (TLS) açar.
+name: ikizle
+
+services:
+  server:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ikizle
+      SPRING_DATASOURCE_USERNAME: ikizle
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?.env içinde POSTGRES_PASSWORD gerekli}
+      SPRING_DATA_REDIS_HOST: redis
+    ports:
+      - "127.0.0.1:${SERVER_PORT:-8080}:8080"
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ikizle
+      POSTGRES_USER: ikizle
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env içinde POSTGRES_PASSWORD gerekli}
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ikizle -d ikizle"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    # Türetilmiş veri (sıralama, önbellek): kalıcı kayıt gerekmez,
+    # PostgreSQL'den yeniden kurulur.
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+
+volumes:
+  postgres:

@@ -1,0 +1,8 @@
+# Sunucu imajı yalnızca core, engine ve server'ı kullanır.
+**/.dart_tool
+**/build
+**/.gradle
+app
+docs
+tools
+.git

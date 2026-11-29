@@ -3,6 +3,7 @@
 ///   engine play   [--rule walls] [--seed 123]   Terminalde oyna (pratik)
 ///   engine verify < girdi.json                  Hamle dizisini doğrula (sunucu)
 ///   engine puzzle [--rule walls] [--seed 123]   Bulmaca tanımını JSON yaz
+///   engine generate --date 2026-12-01 --seed 123   Günün bulmacası (sunucu)
 ///
 /// `verify` girdisi:  {"puzzle": {...}, "moves": "LLUR..."}
 /// `verify` çıktısı:  {"valid": true, "score": ..., ...} veya
@@ -15,6 +16,7 @@ import 'dart:io';
 
 import 'package:args/args.dart';
 import 'package:core/core.dart';
+import 'package:engine/generate.dart';
 import 'package:engine/render.dart';
 import 'package:engine/verify.dart';
 
@@ -32,6 +34,11 @@ Future<void> main(List<String> arguments) async {
           ..addFlag('color', defaultsTo: true, help: 'ANSI renkleri'))
     ..addCommand('verify')
     ..addCommand('puzzle', puzzleOptions())
+    ..addCommand(
+        'generate',
+        ArgParser()
+          ..addOption('date', mandatory: true, help: 'UTC günü, YYYY-MM-DD')
+          ..addOption('seed', mandatory: true, help: 'uint32 seed'))
     ..addFlag('help', abbr: 'h', negatable: false);
 
   final ArgResults args;
@@ -50,13 +57,15 @@ Future<void> main(List<String> arguments) async {
       exit(await _verify());
     case 'puzzle':
       stdout.writeln(jsonEncode(_puzzleFrom(command).toJson()));
+    case 'generate':
+      exit(_generate(command));
   }
 }
 
 Never _usage(ArgParser parser, [String? error]) {
   if (error != null) stderr.writeln('Hata: $error\n');
   stderr
-    ..writeln('Kullanım: engine <play|verify|puzzle> [seçenekler]\n')
+    ..writeln('Kullanım: engine <play|verify|puzzle|generate> [seçenekler]\n')
     ..writeln('play / puzzle seçenekleri:')
     ..writeln(parser.commands['play']!.usage);
   exit(2);
@@ -76,6 +85,24 @@ Puzzle _puzzleFrom(ArgResults args) {
     exit(2);
   }
   return buildPuzzle(seed, rule);
+}
+
+// ---------------------------------------------------------------- generate
+
+int _generate(ArgResults args) {
+  try {
+    final seed = int.tryParse(args.option('seed')!);
+    if (seed == null) throw FormatException('seed tamsayı olmalı');
+    stdout.writeln(generateDaily(date: args.option('date')!, seed: seed));
+    return 0;
+  } on FormatException catch (e) {
+    stdout.writeln(jsonEncode({'error': 'Hatalı girdi: ${e.message}'}));
+    return 2;
+  } on ArgumentError catch (e) {
+    // Eksik zorunlu seçenek (--date / --seed).
+    stdout.writeln(jsonEncode({'error': 'Hatalı girdi: ${e.message}'}));
+    return 2;
+  }
 }
 
 // ---------------------------------------------------------------- verify

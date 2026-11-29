@@ -7,3 +7,6 @@ coverage/
 
 # Python
 __pycache__/
+
+# Sunucu sırları
+deploy/.env

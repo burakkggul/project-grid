@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: ikizle-server
+  threads:
+    virtual:
+      enabled: true
+
+ikizle:
+  engine:
+    # Derlenmiş `engine` programı (GDD 05 §1). Docker imajında /app/engine.
+    path: ${IKIZLE_ENGINE_PATH:../engine/build/engine}
+    timeout: 2s
+    max-concurrent: 4
+  daily:
+    # 1 numaralı bulmacanın günü. Bulmaca no = bu günden beri geçen gün + 1.
+    epoch: 2026-12-01
+    # Kaç gün ilerisi önceden üretilir (GDD 02 §2).
+    days-ahead: 14
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

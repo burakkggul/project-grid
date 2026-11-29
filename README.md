@@ -4,20 +4,21 @@
 
 - Oyun tasarım dokümanı (GDD) ayrı bir depoda: [`project-grid-gdd`](https://github.com/burakkggul/project-grid-gdd) (yerelde `../project-grid-gdd`).
 
-> Not: Ürün adı henüz belirlenmedi (GDD'deki `open-questions.md`). Android paket adı ondan bağımsız olarak `com.gulbyte.katla`. "2048" adı ve görsel kimliği ürün içinde kullanılmayacak.
+> Ürün adı **Ikizle** (Türkçe yazımı İkizle). Android paket adı ondan bağımsız olarak `com.gulbyte.katla`. "2048" adı ve görsel kimliği ürün içinde kullanılmayacak.
 
 ## Yapı
 
 ```
 pubspec.yaml        Dart pub workspace kökü (core + engine, tek pubspec.lock)
 packages/core/      Oyun kuralları: TEK motor, saf Dart (GDD 01)
-engine/             core'u kullanan komut satırı programı: play / verify / puzzle
+engine/             core'u kullanan komut satırı programı: play / verify / puzzle / generate
 app/                Flutter uygulaması (Android). core'u path bağımlılığıyla kullanır
+server/             Spring Boot backend (Java 21, Gradle). Kuralları engine'den çağırır
+deploy/             docker-compose: server + PostgreSQL + Redis
 ```
 
 `app/` bilerek workspace'in dışında: workspace'te olsaydı kökteki `dart pub get` Flutter SDK'sı isterdi ve sunucunun Docker derlemesi (`engine`) bozulurdu. Bu yüzden `app/`'in kendi `pubspec.lock`'u var.
 
-Sonraki kilometre taşlarında eklenecek: `server/` (Spring Boot, M2), `deploy/` (M2).
 
 ### `core` içinde ne nerede
 
@@ -142,3 +143,56 @@ cd engine && dart compile exe bin/engine.dart -o build/engine
 ```bash
 docker run --rm -it -v "$PWD":/w -w /w dart:stable bash -c "dart pub get && cd engine && dart run engine play"
 ```
+
+## `engine generate` (sunucu sözleşmesi)
+
+Günün bulmacasını üretir. Kural `core`'daki haftalık takvimden gelir, seed'i sunucu seçer:
+
+```bash
+cd engine && dart run engine generate --date 2026-12-03 --seed 9
+```
+
+```json
+{"date":"2026-12-03","rule":"stones","puzzle":{"seed":9,"size":4,"moveBudget":60,"rules":["stones"],"walls":[],"stones":[[3,0],[3,3]],"rulesetVersion":1}}
+```
+
+Hatalı girdide `{"error": "..."}` yazar ve 2 ile çıkar.
+
+## Sunucu (`server/`)
+
+Spring Boot 4, Java 21. Oyun kuralı içermez: skor doğrulama ve bulmaca üretimi için `engine` programını `ProcessBuilder` ile çağırır (`EngineClient`, süre sınırı 2 sn, aynı anda en fazla 4).
+
+| Uç nokta | Durum |
+|---|---|
+| `GET /v1/config` | En düşük desteklenen build numarası, özellik bayrakları |
+| `GET /v1/daily/today` | Bulmaca no, günün kuralı, tahta boyu, hamle bütçesi, günün bitmesine kalan saniye. Seed yok. |
+| `GET /actuator/health` | Sağlık kontrolü |
+
+Açılışta ve her saat bugün ile 14 gün ilerisi için eksik bulmacalar üretilir (`dailies` tablosu, seed gizli). 1 numaralı bulmacanın günü `ikizle.daily.epoch` (ortam değişkeni `IKIZLE_DAILY_EPOCH`).
+
+Testler (Docker açık olmalı: PostgreSQL ve Redis Testcontainers ile gelir; `engine` bu makine için otomatik derlenir):
+
+```bash
+cd server && ./gradlew test
+```
+
+Yerelde çalıştırmak (PostgreSQL ve Redis'i Testcontainers başlatır):
+
+```bash
+cd server && ./gradlew bootTestRun
+```
+
+## Sunucuyu kurmak (`deploy/`)
+
+Beta evdeki sunucuda, canlı Türkiye'de bir VPS'te aynı dosyayla çalışır. Sunucu yalnızca `127.0.0.1:8080`'de dinler; TLS ve dış erişim ters vekilde.
+
+```bash
+cd deploy && cp .env.example .env
+```
+
+`.env` içine `POSTGRES_PASSWORD` yazıldıktan sonra:
+
+```bash
+cd deploy && docker compose up -d --build
+```
+
