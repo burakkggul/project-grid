@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.gulbyte.ikizle.daily.Daily;
+import com.gulbyte.ikizle.streak.Streak;
+import com.gulbyte.ikizle.streak.StreakService;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -29,10 +31,12 @@ import tools.jackson.databind.json.JsonMapper;
 public class AttemptController {
 
 	private final AttemptService service;
+	private final StreakService streaks;
 	private final JsonMapper json;
 
-	public AttemptController(AttemptService service, JsonMapper json) {
+	public AttemptController(AttemptService service, StreakService streaks, JsonMapper json) {
 		this.service = service;
+		this.streaks = streaks;
 		this.json = json;
 	}
 
@@ -47,9 +51,10 @@ public class AttemptController {
 	/**
 	 * @param rank 1'den başlar; eşit skorlar aynı sırayı paylaşır
 	 * @param betterThan oyuncuların yüzde kaçından iyi (tek oyuncuysa {@code null})
+	 * @param streak bu gönderimden sonraki seri
 	 */
 	public record SubmitResponse(int score, int maxTile, int movesUsed, int stonesBroken, boolean finished,
-			int rank, int players, Integer betterThan) {
+			int rank, int players, Integer betterThan, Streak streak) {
 	}
 
 	public record SubmitRequest(@NotNull @Pattern(regexp = "[LRUD]{0," + AttemptService.MAX_MOVES + "}") String moves,
@@ -74,12 +79,12 @@ public class AttemptController {
 		return response(service.submit(userId(jwt), date, req.moves(), req.durationMs()));
 	}
 
-	private static SubmitResponse response(AttemptService.Result r) {
+	private SubmitResponse response(AttemptService.Result r) {
 		Attempt a = r.attempt();
 		AttemptRepository.Standing s = r.standing();
 		Integer betterThan = s.players() > 1 ? 100 * s.lower() / (s.players() - 1) : null;
 		return new SubmitResponse(a.score(), a.maxTile(), a.movesUsed(), a.stonesBroken(), a.finished(),
-				s.higher() + 1, s.players(), betterThan);
+				s.higher() + 1, s.players(), betterThan, streaks.of(a.userId()));
 	}
 
 	private static UUID userId(Jwt jwt) {

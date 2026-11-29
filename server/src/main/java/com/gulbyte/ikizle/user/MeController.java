@@ -13,18 +13,23 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.gulbyte.ikizle.streak.Streak;
+import com.gulbyte.ikizle.streak.StreakService;
+
 /** Oturum açmış oyuncunun profili (GDD 05 §4.2). */
 @RestController
 @RequestMapping("/v1/me")
 public class MeController {
 
 	private final UserRepository users;
+	private final StreakService streaks;
 
-	public MeController(UserRepository users) {
+	public MeController(UserRepository users, StreakService streaks) {
 		this.users = users;
+		this.streaks = streaks;
 	}
 
-	public record Me(UUID id, String displayName, String country, Instant createdAt) {
+	public record Me(UUID id, String displayName, String country, Instant createdAt, Streak streak) {
 	}
 
 	@GetMapping
@@ -32,7 +37,7 @@ public class MeController {
 		User u = users.find(userId(jwt))
 			// Hesap silinmiş ama erişim token'ının süresi dolmamış.
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Hesap yok"));
-		return new Me(u.id(), u.displayName(), u.country(), u.createdAt());
+		return new Me(u.id(), u.displayName(), u.country(), u.createdAt(), streaks.of(u.id()));
 	}
 
 	/**

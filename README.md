@@ -169,10 +169,11 @@ Spring Boot 4, Java 21. Oyun kuralı içermez: skor doğrulama ve bulmaca üreti
 | `GET /actuator/health` | Sağlık kontrolü |
 | `POST /v1/auth/anonymous` | `{installId, country?, lang?}` → erişim + yenileme token'ı. Aynı kurulum kimliği aynı hesaba girer. |
 | `POST /v1/auth/refresh` | `{refreshToken}` → yeni token çifti. Eski token iptal olur; iptal edilmiş token tekrar gelirse kullanıcının bütün token'ları iptal edilir. |
-| `GET /v1/me` | Profil (token ister) |
+| `GET /v1/me` | Profil ve seri: `{current, best, freezes}` (token ister) |
 | `DELETE /v1/me` | Hesabı ve bütün verisini kalıcı olarak siler (token ister) |
 | `POST /v1/daily/{date}/start` | Bugünün resmî denemesini başlatır, tam bulmacayı (seed dahil) döner. Tekrarlanabilir; gönderilmişse sonucu da döner. (token ister) |
-| `POST /v1/daily/{date}/submit` | `{moves: "LURD…", durationMs?}` → sunucunun `engine verify` ile hesapladığı skor, sıra, oyuncu sayısı, yüzdelik (`betterThan`). Aynı dizi tekrar gelirse aynı sonuç; farklı dizi 409, oynanamaz dizi 422, süre geçtiyse 410. (token ister) |
+| `POST /v1/daily/{date}/submit` | `{moves: "LURD…", durationMs?}` → sunucunun `engine verify` ile hesapladığı skor, sıra, oyuncu sayısı, yüzdelik (`betterThan`) ve seri (`streak`). Aynı dizi tekrar gelirse aynı sonuç; farklı dizi 409, oynanamaz dizi 422, süre geçtiyse 410. (token ister) |
+| `GET /v1/leaderboard/{date}?scope=global\|country` | Oyuncu sayısı, ilk 100, oyuncunun kendi satırı ve etrafındaki ±10 kişi. Eşit skorlar aynı sırayı paylaşır. Son 3 günde açılan hesaplar ilk 100 listesinde görünmez (kendileri hariç). (token ister) |
 
 Kimlik: kendi JWT'lerimiz (HS256, 1 saat). Yenileme token'ı 180 gün, tek kullanımlık; veritabanında yalnızca SHA-256 özeti durur. Kurulum kimliğinin de yalnızca özeti saklanır. İmza anahtarı `IKIZLE_AUTH_JWT_SECRET` (base64, en az 32 bayt); yoksa sunucu açılmaz.
 
