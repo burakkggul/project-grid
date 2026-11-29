@@ -577,6 +577,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong. Please try again.'**
   String get dailyError;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @sharePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} points'**
+  String sharePoints(String score);
+
+  /// No description provided for @shareHighest.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest: {tile}'**
+  String shareHighest(String tile);
+
+  /// No description provided for @shareTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top {p}%'**
+  String shareTop(int p);
 }
 
 class _AppLocalizationsDelegate

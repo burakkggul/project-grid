@@ -289,4 +289,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyError => 'Something went wrong. Please try again.';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String sharePoints(String score) {
+    return '$score points';
+  }
+
+  @override
+  String shareHighest(String tile) {
+    return 'Highest: $tile';
+  }
+
+  @override
+  String shareTop(int p) {
+    return 'Top $p%';
+  }
 }

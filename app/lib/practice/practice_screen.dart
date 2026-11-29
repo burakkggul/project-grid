@@ -9,6 +9,7 @@ import '../board/board_view.dart';
 import '../daily/daily_session.dart';
 import '../daily/format.dart';
 import '../daily/leaderboard_sheet.dart';
+import '../daily/share_text.dart';
 import '../board/cell_view.dart';
 import '../feedback/haptics.dart';
 import '../analytics/analytics.dart';
@@ -1334,6 +1335,13 @@ class _DailyOver extends StatelessWidget {
         if (game.rules.contains(Rule.stones))
           Text(l10n.stonesBroken(game.stonesBroken), style: detail),
         const SizedBox(height: 18),
+        if (session.entry case final e? when e.result?['score'] != null) ...[
+          _LipButton(
+            label: l10n.share,
+            onPressed: () => shareDaily(context, e),
+          ),
+          const SizedBox(height: 12),
+        ],
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1345,6 +1353,7 @@ class _DailyOver extends StatelessWidget {
             const SizedBox(width: 12),
             _LipButton(
               label: l10n.leaderboard,
+              outlined: true,
               onPressed: () => showLeaderboard(context, session),
             ),
           ],

@@ -191,5 +191,30 @@
   "scopeCountry": "Country",
   "noPlayersYet": "No one has played yet",
   "you": "You",
-  "dailyError": "Something went wrong. Please try again."
+  "dailyError": "Something went wrong. Please try again.",
+  "share": "Share",
+  "sharePoints": "{score} points",
+  "@sharePoints": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "shareHighest": "Highest: {tile}",
+  "@shareHighest": {
+    "placeholders": {
+      "tile": {
+        "type": "String"
+      }
+    }
+  },
+  "shareTop": "Top {p}%",
+  "@shareTop": {
+    "placeholders": {
+      "p": {
+        "type": "int"
+      }
+    }
+  }
 }

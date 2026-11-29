@@ -13,6 +13,7 @@ import '../theme/game_colors.dart';
 import 'daily_session.dart';
 import 'format.dart';
 import 'leaderboard_sheet.dart';
+import 'share_text.dart';
 
 /// Ana ekran (GDD 03 §2): günün bulmacası kartı, geri sayım, pratik.
 class DailyScreen extends StatefulWidget {
@@ -273,6 +274,15 @@ class _DailyScreenState extends State<DailyScreen> {
               ),
               detail: detail,
             ).map((w) => Center(child: w)),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => shareDaily(context, _s.entry!),
+                icon: const Icon(Icons.share_rounded),
+                label: Text(l10n.share),
+              ),
+            ),
           ],
         ];
     }

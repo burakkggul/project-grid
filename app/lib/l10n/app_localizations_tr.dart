@@ -285,4 +285,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dailyError => 'Bir şeyler ters gitti. Lütfen tekrar dene.';
+
+  @override
+  String get share => 'Paylaş';
+
+  @override
+  String sharePoints(String score) {
+    return '$score puan';
+  }
+
+  @override
+  String shareHighest(String tile) {
+    return 'En büyük: $tile';
+  }
+
+  @override
+  String shareTop(int p) {
+    return 'İlk %$p';
+  }
 }

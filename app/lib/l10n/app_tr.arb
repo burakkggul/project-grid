@@ -79,5 +79,9 @@
   "scopeCountry": "Ülke",
   "noPlayersYet": "Henüz kimse oynamadı",
   "you": "Sen",
-  "dailyError": "Bir şeyler ters gitti. Lütfen tekrar dene."
+  "dailyError": "Bir şeyler ters gitti. Lütfen tekrar dene.",
+  "share": "Paylaş",
+  "sharePoints": "{score} puan",
+  "shareHighest": "En büyük: {tile}",
+  "shareTop": "İlk %{p}"
 }
