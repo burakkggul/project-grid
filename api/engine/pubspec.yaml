@@ -10,7 +10,7 @@ environment:
 dependencies:
   args: ^2.6.0
   core:
-    path: ../packages/core
+    path: ../../core
 
 dev_dependencies:
   lints: ^6.0.0

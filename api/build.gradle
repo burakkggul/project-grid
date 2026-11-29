@@ -50,11 +50,11 @@ def testJwtSecret = 'dGVzdC1hbmFodGFyaS15YWxuaXpjYS15ZXJlbGRlLWt1bGxhbmlsaXI='
 def engineExe = layout.buildDirectory.file('engine/engine')
 tasks.register('compileEngine', Exec) {
 	description = 'engine programını dart compile exe ile derler'
-	inputs.dir('../engine/bin')
-	inputs.dir('../engine/lib')
-	inputs.dir('../packages/core/lib')
+	inputs.dir('engine/bin')
+	inputs.dir('engine/lib')
+	inputs.dir('../core/lib')
 	outputs.file(engineExe)
-	workingDir '../engine'
+	workingDir 'engine'
 	commandLine 'dart', 'compile', 'exe', 'bin/engine.dart', '-o', engineExe.get().asFile.absolutePath
 }
 

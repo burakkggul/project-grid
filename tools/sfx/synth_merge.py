@@ -6,7 +6,7 @@ küçük bir tahta blok "tık"ı.
 
 Banka (`note_<midi>.wav`, 48 kHz, 16 bit, mono): müzik La majörde başlar,
 coşku kademesinde Si majöre çıkar; iki tonun da akor sesleri E3–B5
-arasında. Kural `app/lib/feedback/melody.dart` ile aynı: Do'ya göre
+arasında. Kural `flutter-app/lib/feedback/melody.dart` ile aynı: Do'ya göre
 55–86 arası, Do majör + Re majör perde sınıfları, sonra 3 yarım ses aşağı.
 Hangi birleşmede hangi notanın çalacağına oyun karar verir.
 
@@ -29,7 +29,7 @@ import wave
 from pathlib import Path
 
 SR = 48000
-OUT = Path(__file__).resolve().parents[2] / "app" / "assets" / "sfx"
+OUT = Path(__file__).resolve().parents[2] / "flutter-app" / "assets" / "sfx"
 
 CRACK = 0.05  # lif çatlamasının payı
 PEAK = 0.5  # kombo notaları üst üste binince taşmasın diye pay
@@ -58,7 +58,7 @@ def _resonate(x: list[float], f: float, tau: float, amp: float) -> list[float]:
     return out
 
 
-# Melody ile aynı (app/lib/feedback/melody.dart).
+# Melody ile aynı (flutter-app/lib/feedback/melody.dart).
 REF_LOW, REF_HIGH = 55, 86
 TRANSPOSE = -3
 _CLASSES = {0, 1, 2, 4, 5, 6, 7, 9, 11}  # Do majör ∪ Re majör

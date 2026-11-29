@@ -8,10 +8,10 @@
 name: ikizle
 
 services:
-  server:
+  api:
     build:
       context: ..
-      dockerfile: server/Dockerfile
+      dockerfile: api/Dockerfile
     restart: unless-stopped
     depends_on:
       postgres:

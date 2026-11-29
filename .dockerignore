@@ -1,8 +1,9 @@
-# Sunucu imajı yalnızca core, engine ve server'ı kullanır.
+# Sunucu imajı yalnızca core ve api'yi (engine dahil) kullanır.
 **/.dart_tool
 **/build
 **/.gradle
-app
+flutter-app
+compose
 docs
 tools
 .git

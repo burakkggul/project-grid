@@ -9,15 +9,15 @@
 ## Yapı
 
 ```
-pubspec.yaml        Dart pub workspace kökü (core + engine, tek pubspec.lock)
-packages/core/      Oyun kuralları: TEK motor, saf Dart (GDD 01)
-engine/             core'u kullanan komut satırı programı: play / verify / puzzle / generate
-app/                Flutter uygulaması (Android). core'u path bağımlılığıyla kullanır
-server/             Spring Boot backend (Java 21, Gradle). Kuralları engine'den çağırır
-deploy/             docker-compose: server + PostgreSQL + Redis
+core/               Oyun kuralları: TEK motor, saf Dart (GDD 01). Uygulama ve sunucu ortak kullanır
+flutter-app/        Flutter uygulaması (Android). core'u path bağımlılığıyla kullanır
+api/                Spring Boot backend (Java 21, Gradle). Kuralları engine'den çağırır
+api/engine/         core'u kullanan komut satırı programı (Dart): play / verify / puzzle / generate
+compose/            docker-compose: api + PostgreSQL + Redis
+pubspec.yaml        Dart pub workspace kökü (core + api/engine, tek pubspec.lock)
 ```
 
-`app/` bilerek workspace'in dışında: workspace'te olsaydı kökteki `dart pub get` Flutter SDK'sı isterdi ve sunucunun Docker derlemesi (`engine`) bozulurdu. Bu yüzden `app/`'in kendi `pubspec.lock`'u var.
+`flutter-app/` bilerek workspace'in dışında: workspace'te olsaydı kökteki `dart pub get` Flutter SDK'sı isterdi ve sunucunun Docker derlemesi (`engine`) bozulurdu. Bu yüzden `flutter-app/`'in kendi `pubspec.lock`'u var.
 
 
 ### `core` içinde ne nerede
@@ -55,11 +55,11 @@ deploy/             docker-compose: server + PostgreSQL + Redis
 ## Testler
 
 ```bash
-cd packages/core && dart test
+cd core && dart test
 ```
 
 ```bash
-cd engine && dart test
+cd api/engine && dart test
 ```
 
 Kodu analiz etmek ve biçimlendirmek için (depo kökünde):
@@ -77,10 +77,10 @@ flutter emulators --launch Medium_Phone_API_36.1
 ```
 
 ```bash
-cd app && flutter run
+cd flutter-app && flutter run
 ```
 
-Şu an yalnızca pratik modu var: kaydırarak (ya da klavyede yön tuşları / WASD) oynanır. Sağ üstteki ⓘ ya da kural kartı günün kuralını seçer, sol üstteki ⟳ yeni oyun başlatır, alttaki "Geri al" son hamleyi geri alır. Ekrandaki "Seed" değeri, aynı tahtayı `engine` ile yeniden üretmek içindir.
+Açılışta günün bulmacası, oradan pratik açılır. Kaydırarak (ya da klavyede yön tuşları / WASD) oynanır. Pratikte sağ üstteki ⓘ ya da kural kartı kuralı seçer, sol üstteki ⟳ yeni oyun başlatır, alttaki "Geri al" son hamleyi geri alır. Ekrandaki "Seed" değeri, aynı tahtayı `engine` ile yeniden üretmek içindir.
 
 | Klasör | İçerik |
 |---|---|
@@ -95,7 +95,7 @@ cd app && flutter run
 Testler ve analiz:
 
 ```bash
-cd app && flutter analyze && flutter test
+cd flutter-app && flutter analyze && flutter test
 ```
 
 Açılış ekranı günlük bulmaca (`lib/daily/`); pratik oradan açılır. Sunucu adresi derlemede verilir, varsayılan `https://api.gulbyte.com`. Yerel sunucuyla denemek için (Docker Compose açıkken, telefon ya da emülatör bağlıyken):
@@ -105,7 +105,7 @@ adb reverse tcp:8080 tcp:8080
 ```
 
 ```bash
-cd app && flutter run --dart-define=IKIZLE_API=http://localhost:8080
+cd flutter-app && flutter run --dart-define=IKIZLE_API=http://localhost:8080
 ```
 
 Debug derlemesi `http` bağlantısına izin verir; release yalnızca `https`.
@@ -113,7 +113,7 @@ Debug derlemesi `http` bağlantısına izin verir; release yalnızca `https`.
 Fun test için APK (imzasız debug anahtarıyla, yalnızca test amaçlı):
 
 ```bash
-cd app && flutter build apk --release
+cd flutter-app && flutter build apk --release
 ```
 
 ## Terminalde oyna
@@ -121,7 +121,7 @@ cd app && flutter build apk --release
 Pratik modu. Yön tuşları veya WASD ile oynanır, `z` geri alır, `q` çıkar. Kural verilmezse bugünün (UTC) kuralı seçilir, seed verilmezse rastgele.
 
 ```bash
-cd engine && dart run engine play --rule walls
+cd api/engine && dart run engine play --rule walls
 ```
 
 Kurallar: `classic`, `walls`, `multiplier`, `stones`, `joker`, `bigBoard`, `mixed`.
@@ -133,7 +133,7 @@ Oyunun sonunda, oynanan hamle dizisini doğrulayan hazır bir `engine verify` ko
 Spring bu programı `ProcessBuilder` ile çağırır (GDD 05 §1). Girdi stdin'den, çıktı stdout'tan, ikisi de tek satır JSON:
 
 ```bash
-cd engine && echo '{"puzzle":{"seed":7,"size":4,"moveBudget":60,"rules":["stones"],"walls":[],"stones":[[3,1],[2,2]],"rulesetVersion":1},"moves":"LURDLURD"}' | dart run engine verify
+cd api/engine && echo '{"puzzle":{"seed":7,"size":4,"moveBudget":60,"rules":["stones"],"walls":[],"stones":[[3,1],[2,2]],"rulesetVersion":1},"moves":"LURDLURD"}' | dart run engine verify
 ```
 
 ```json
@@ -149,13 +149,13 @@ cd engine && echo '{"puzzle":{"seed":7,"size":4,"moveBudget":60,"rules":["stones
 Sunucu için tek dosyalık program (Docker build içinde, linux-x64):
 
 ```bash
-cd engine && dart compile exe bin/engine.dart -o build/engine
+cd api/engine && dart compile exe bin/engine.dart -o build/engine
 ```
 
 ## Flutter kurmadan denemek (Docker)
 
 ```bash
-docker run --rm -it -v "$PWD":/w -w /w dart:stable bash -c "dart pub get && cd engine && dart run engine play"
+docker run --rm -it -v "$PWD":/w -w /w dart:stable bash -c "dart pub get && cd api/engine && dart run engine play"
 ```
 
 ## `engine generate` (sunucu sözleşmesi)
@@ -163,18 +163,18 @@ docker run --rm -it -v "$PWD":/w -w /w dart:stable bash -c "dart pub get && cd e
 Günün bulmacasını üretir. Kural `core`'daki haftalık takvimden gelir, seed'i sunucu seçer:
 
 ```bash
-cd engine && dart run engine generate --date 2026-12-03 --seed 9
+cd api/engine && dart run engine generate --date 2026-12-03 --seed 9
 ```
 
 ```json
 {"date":"2026-12-03","rule":"stones","puzzle":{"seed":9,...},"difficulty":{"median":771,"reference":762,"accepted":true},"attempts":1}
 ```
 
-Zorluk botu (`engine/lib/bot.dart`) bulmacayı 50 farklı stratejiyle oynar. Skorların medyanı kuralın referans medyanının ±%25'i içindeyse bulmaca kabul edilir; değilse seed'den türetilen sıradaki seed denenir (en fazla 20). Bu yüzden çıktıdaki seed girdidekinden farklı olabilir. Referanslar `engine/lib/difficulty.dart`'ta; kurallar ya da bot değişirse yeniden kalibre edilmeli. `--runs` bot oyun sayısını değiştirir (testlerde az).
+Zorluk botu (`api/engine/lib/bot.dart`) bulmacayı 50 farklı stratejiyle oynar. Skorların medyanı kuralın referans medyanının ±%25'i içindeyse bulmaca kabul edilir; değilse seed'den türetilen sıradaki seed denenir (en fazla 20). Bu yüzden çıktıdaki seed girdidekinden farklı olabilir. Referanslar `api/engine/lib/difficulty.dart`'ta; kurallar ya da bot değişirse yeniden kalibre edilmeli. `--runs` bot oyun sayısını değiştirir (testlerde az).
 
 Hatalı girdide `{"error": "..."}` yazar ve 2 ile çıkar.
 
-## Sunucu (`server/`)
+## Sunucu (`api/`)
 
 Spring Boot 4, Java 21. Oyun kuralı içermez: skor doğrulama ve bulmaca üretimi için `engine` programını `ProcessBuilder` ile çağırır (`EngineClient`, süre sınırı 2 sn, aynı anda en fazla 4).
 
@@ -200,26 +200,26 @@ Açılışta ve her saat bugün ile 14 gün ilerisi için eksik bulmacalar üret
 Testler (Docker açık olmalı: PostgreSQL ve Redis Testcontainers ile gelir; `engine` bu makine için otomatik derlenir):
 
 ```bash
-cd server && ./gradlew test
+cd api && ./gradlew test
 ```
 
 Yerelde çalıştırmak (PostgreSQL ve Redis'i Testcontainers başlatır):
 
 ```bash
-cd server && ./gradlew bootTestRun
+cd api && ./gradlew bootTestRun
 ```
 
-## Sunucuyu kurmak (`deploy/`)
+## Sunucuyu kurmak (`compose/`)
 
 Beta evdeki sunucuda, canlı Türkiye'de bir VPS'te aynı dosyayla çalışır. Sunucu yalnızca `127.0.0.1:8080`'de dinler; TLS ve dış erişim ters vekilde.
 
 ```bash
-cd deploy && cp .env.example .env
+cd compose && cp .env.example .env
 ```
 
 `.env` içine `POSTGRES_PASSWORD` ve `IKIZLE_AUTH_JWT_SECRET` (`openssl rand -base64 32`) yazıldıktan sonra:
 
 ```bash
-cd deploy && docker compose up -d --build
+cd compose && docker compose up -d --build
 ```
 
