@@ -53,6 +53,10 @@ abstract final class Analytics {
         siteId: siteId,
         url: url,
         dispatchSettings: const DispatchSettings.persistent(),
+        // Ziyaretçi kimliği cihazda saklanır, aynı cihaz hep aynı ziyaretçi.
+        // Uygulama her açılışta yeni ziyaret başlatmaz: Matomo 30 dakika
+        // içindeki açılışları tek ziyarette birleştirir.
+        newVisit: false,
         optOut: !enabled.value,
       );
       // Ayar cihazda paketin kendi kaydında da tutulur; bizimkini esas al.
