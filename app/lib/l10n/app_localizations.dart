@@ -415,6 +415,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn sound off'**
   String get soundOff;
+
+  /// No description provided for @analytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage statistics'**
+  String get analytics;
+
+  /// No description provided for @analyticsInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Helps us improve the game. Anonymous, no personal data.'**
+  String get analyticsInfo;
 }
 
 class _AppLocalizationsDelegate

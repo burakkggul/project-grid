@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../board/board_view.dart';
 import '../board/cell_view.dart';
 import '../feedback/haptics.dart';
+import '../analytics/analytics.dart';
 import '../feedback/sfx.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/game_colors.dart';
@@ -297,7 +298,14 @@ class _PracticeScreenState extends State<PracticeScreen> {
                               ? Icons.volume_up_rounded
                               : Icons.volume_off_rounded,
                         ),
-                        onPressed: () => Sfx.setEnabled(!on),
+                        onPressed: () {
+                          Sfx.setEnabled(!on);
+                          Analytics.event(
+                            'settings',
+                            'sound',
+                            name: on ? 'off' : 'on',
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -349,6 +357,18 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   subtitle: Text(ruleInfo(l10n, r, timed: timed)),
                   onTap: () => Navigator.pop(context, r),
                 ),
+              // İstatistik paylaşımı: ayrı bir ayarlar ekranı olana kadar burada.
+              const Divider(indent: 24, endIndent: 24),
+              ValueListenableBuilder(
+                valueListenable: Analytics.enabled,
+                builder: (context, on, _) => SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  title: Text(l10n.analytics),
+                  subtitle: Text(l10n.analyticsInfo),
+                  value: on,
+                  onChanged: Analytics.setEnabled,
+                ),
+              ),
             ],
           ),
         ),

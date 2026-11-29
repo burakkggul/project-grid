@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 
+import '../analytics/analytics.dart';
 import 'score_records.dart';
 
 /// Skorun nereden geldiği (oyun sonu dökümü). Toplamı her zaman
@@ -91,6 +92,11 @@ class PracticeController extends ChangeNotifier {
   late ScoreBreakdown _breakdown;
   late int _bestBefore;
   int _generation = 0;
+  bool _hasGame = false;
+
+  /// Oyunun başından beri geçen gerçek süre ve geri alma sayısı (analitik).
+  final Stopwatch _watch = Stopwatch();
+  int _undos = 0;
 
   // --- Saat (zamana karşı) ---
   /// Saat son başladığında kalan süre.
@@ -178,6 +184,8 @@ class PracticeController extends ChangeNotifier {
     _game = last.game;
     _breakdown = last.breakdown;
     _generation++;
+    _undos++;
+    Analytics.event('practice', 'undo', name: recordKey);
     notifyListeners();
   }
 
@@ -257,9 +265,35 @@ class PracticeController extends ChangeNotifier {
   void _finish() {
     if (_runningSince != null) pause();
     _records.submit(recordKey, _game.score);
+    _watch.stop();
+    final key = recordKey;
+    final reason = _timeUp
+        ? 'time'
+        : _game.movesLeft <= 0
+        ? 'budget'
+        : 'stuck';
+    void e(String action, num value) =>
+        Analytics.event('practice', action, name: key, value: value);
+    e('complete', _game.score);
+    e('max_tile', _game.maxTile);
+    e('moves', _game.movesUsed);
+    e('seconds', _watch.elapsed.inSeconds);
+    e('undos', _undos);
+    Analytics.event('practice', 'end_reason', name: '$key.$reason');
+    if (isNewRecord) e('record', _game.score);
   }
 
   void _start(DailyRule rule, {required bool timed}) {
+    // Bitmeden bırakılan oyun (yeni oyun ya da kural değişikliği).
+    if (_hasGame && !isOver && _game.movesUsed > 0) {
+      Analytics.event(
+        'practice',
+        'abandon',
+        name: recordKey,
+        value: _game.movesUsed,
+      );
+    }
+    _hasGame = true;
     _ticker?.cancel();
     _ticker = null;
     _rule = rule;
@@ -290,5 +324,10 @@ class PracticeController extends ChangeNotifier {
     _lastBonus = Duration.zero;
     _bonusCount = 0;
     _generation++;
+    _undos = 0;
+    _watch
+      ..reset()
+      ..start();
+    Analytics.event('practice', 'start', name: recordKey);
   }
 }

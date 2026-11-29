@@ -52,5 +52,7 @@
   "ruleBigBoardInfoTimed": "5×5 tahta.",
   "ruleMixedInfoTimed": "Rastgele iki kural.",
   "soundOn": "Sesi aç",
-  "soundOff": "Sesi kapat"
+  "soundOff": "Sesi kapat",
+  "analytics": "Kullanım istatistikleri",
+  "analyticsInfo": "Oyunu geliştirmemize yardım eder. Anonimdir, kişisel veri içermez."
 }

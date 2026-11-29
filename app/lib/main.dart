@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'analytics/analytics.dart';
 import 'feedback/sfx.dart';
 import 'l10n/app_localizations.dart';
 import 'practice/practice_screen.dart';
@@ -14,6 +15,7 @@ Future<void> main() async {
   final records = await PrefsScoreRecords.load();
   // Ses arka planda yüklenir; açılışı bekletmez.
   unawaited(Sfx.init());
+  unawaited(Analytics.init());
   runApp(GameApp(records: records));
 }
 

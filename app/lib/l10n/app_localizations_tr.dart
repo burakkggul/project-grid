@@ -190,4 +190,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get soundOff => 'Sesi kapat';
+
+  @override
+  String get analytics => 'Kullanım istatistikleri';
+
+  @override
+  String get analyticsInfo =>
+      'Oyunu geliştirmemize yardım eder. Anonimdir, kişisel veri içermez.';
 }

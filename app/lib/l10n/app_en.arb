@@ -118,5 +118,7 @@
   "ruleBigBoardInfoTimed": "5×5 board.",
   "ruleMixedInfoTimed": "Two random rules.",
   "soundOn": "Turn sound on",
-  "soundOff": "Turn sound off"
+  "soundOff": "Turn sound off",
+  "analytics": "Usage statistics",
+  "analyticsInfo": "Helps us improve the game. Anonymous, no personal data."
 }

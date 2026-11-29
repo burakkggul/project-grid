@@ -194,4 +194,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get soundOff => 'Turn sound off';
+
+  @override
+  String get analytics => 'Usage statistics';
+
+  @override
+  String get analyticsInfo =>
+      'Helps us improve the game. Anonymous, no personal data.';
 }
