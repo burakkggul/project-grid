@@ -4,8 +4,16 @@ spring:
   threads:
     virtual:
       enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
 
 ikizle:
+  auth:
+    # HMAC anahtarı (base64, en az 32 bayt). Üretmek için: openssl rand -base64 32
+    jwt-secret: ${IKIZLE_AUTH_JWT_SECRET:}
+    access-ttl: 1h
+    refresh-ttl: 180d
   engine:
     # Derlenmiş `engine` programı (GDD 05 §1). Docker imajında /app/engine.
     path: ${IKIZLE_ENGINE_PATH:../engine/build/engine}

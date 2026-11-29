@@ -167,6 +167,12 @@ Spring Boot 4, Java 21. Oyun kuralı içermez: skor doğrulama ve bulmaca üreti
 | `GET /v1/config` | En düşük desteklenen build numarası, özellik bayrakları |
 | `GET /v1/daily/today` | Bulmaca no, günün kuralı, tahta boyu, hamle bütçesi, günün bitmesine kalan saniye. Seed yok. |
 | `GET /actuator/health` | Sağlık kontrolü |
+| `POST /v1/auth/anonymous` | `{installId, country?, lang?}` → erişim + yenileme token'ı. Aynı kurulum kimliği aynı hesaba girer. |
+| `POST /v1/auth/refresh` | `{refreshToken}` → yeni token çifti. Eski token iptal olur; iptal edilmiş token tekrar gelirse kullanıcının bütün token'ları iptal edilir. |
+| `GET /v1/me` | Profil (token ister) |
+| `DELETE /v1/me` | Hesabı ve bütün verisini kalıcı olarak siler (token ister) |
+
+Kimlik: kendi JWT'lerimiz (HS256, 1 saat). Yenileme token'ı 180 gün, tek kullanımlık; veritabanında yalnızca SHA-256 özeti durur. Kurulum kimliğinin de yalnızca özeti saklanır. İmza anahtarı `IKIZLE_AUTH_JWT_SECRET` (base64, en az 32 bayt); yoksa sunucu açılmaz.
 
 Açılışta ve her saat bugün ile 14 gün ilerisi için eksik bulmacalar üretilir (`dailies` tablosu, seed gizli). 1 numaralı bulmacanın günü `ikizle.daily.epoch` (ortam değişkeni `IKIZLE_DAILY_EPOCH`).
 
@@ -190,7 +196,7 @@ Beta evdeki sunucuda, canlı Türkiye'de bir VPS'te aynı dosyayla çalışır. 
 cd deploy && cp .env.example .env
 ```
 
-`.env` içine `POSTGRES_PASSWORD` yazıldıktan sonra:
+`.env` içine `POSTGRES_PASSWORD` ve `IKIZLE_AUTH_JWT_SECRET` (`openssl rand -base64 32`) yazıldıktan sonra:
 
 ```bash
 cd deploy && docker compose up -d --build
