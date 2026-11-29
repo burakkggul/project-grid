@@ -4,7 +4,7 @@
     <!-- Hamle titreşimleri (GDD 04 §3). Normal izin, kullanıcıya sorulmaz. -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <application
-        android:label="Merge (dev)"
+        android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

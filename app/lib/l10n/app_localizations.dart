@@ -98,10 +98,10 @@ abstract class AppLocalizations {
     Locale('tr'),
   ];
 
-  /// Çalışma adı. Ürün adı henüz belirlenmedi (GDD açık soru #1); paket adı com.gulbyte.katla bundan bağımsız.
+  /// Ürün adı (GDD karar günlüğü 2026-11-29). Türkçede İkizle yazılır. Paket adı com.gulbyte.katla bundan bağımsız.
   ///
   /// In en, this message translates to:
-  /// **'Merge (dev)'**
+  /// **'Ikizle'**
   String get appTitle;
 
   /// No description provided for @practiceTitle.

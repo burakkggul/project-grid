@@ -1,8 +1,8 @@
 {
   "@@locale": "en",
-  "appTitle": "Merge (dev)",
+  "appTitle": "Ikizle",
   "@appTitle": {
-    "description": "Çalışma adı. Ürün adı henüz belirlenmedi (GDD açık soru #1); paket adı com.gulbyte.katla bundan bağımsız."
+    "description": "Ürün adı (GDD karar günlüğü 2026-11-29). Türkçede İkizle yazılır. Paket adı com.gulbyte.katla bundan bağımsız."
   },
   "practiceTitle": "Practice",
   "score": "SCORE",

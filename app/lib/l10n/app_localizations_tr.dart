@@ -10,7 +10,7 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
-  String get appTitle => 'Merge (dev)';
+  String get appTitle => 'İkizle';
 
   @override
   String get practiceTitle => 'Pratik';

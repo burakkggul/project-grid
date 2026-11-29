@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Merge (dev)';
+  String get appTitle => 'Ikizle';
 
   @override
   String get practiceTitle => 'Practice';

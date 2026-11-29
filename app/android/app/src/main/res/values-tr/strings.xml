@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Türkçede büyük I noktasız okunur; Türkçe yazım İkizle. -->
+    <string name="app_name">İkizle</string>
+</resources>
