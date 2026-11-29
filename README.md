@@ -171,8 +171,12 @@ Spring Boot 4, Java 21. Oyun kuralı içermez: skor doğrulama ve bulmaca üreti
 | `POST /v1/auth/refresh` | `{refreshToken}` → yeni token çifti. Eski token iptal olur; iptal edilmiş token tekrar gelirse kullanıcının bütün token'ları iptal edilir. |
 | `GET /v1/me` | Profil (token ister) |
 | `DELETE /v1/me` | Hesabı ve bütün verisini kalıcı olarak siler (token ister) |
+| `POST /v1/daily/{date}/start` | Bugünün resmî denemesini başlatır, tam bulmacayı (seed dahil) döner. Tekrarlanabilir; gönderilmişse sonucu da döner. (token ister) |
+| `POST /v1/daily/{date}/submit` | `{moves: "LURD…", durationMs?}` → sunucunun `engine verify` ile hesapladığı skor, sıra, oyuncu sayısı, yüzdelik (`betterThan`). Aynı dizi tekrar gelirse aynı sonuç; farklı dizi 409, oynanamaz dizi 422, süre geçtiyse 410. (token ister) |
 
 Kimlik: kendi JWT'lerimiz (HS256, 1 saat). Yenileme token'ı 180 gün, tek kullanımlık; veritabanında yalnızca SHA-256 özeti durur. Kurulum kimliğinin de yalnızca özeti saklanır. İmza anahtarı `IKIZLE_AUTH_JWT_SECRET` (base64, en az 32 bayt); yoksa sunucu açılmaz.
+
+Gönderim, gün bittikten sonra 24 saat daha kabul edilir (`ikizle.daily.submit-grace`): çevrimdışı oynayıp sonra bağlanan oyuncu için.
 
 Açılışta ve her saat bugün ile 14 gün ilerisi için eksik bulmacalar üretilir (`dailies` tablosu, seed gizli). 1 numaralı bulmacanın günü `ikizle.daily.epoch` (ortam değişkeni `IKIZLE_DAILY_EPOCH`).
 

@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.time.Instant;
 import java.util.Base64;
 import java.util.UUID;
 
@@ -27,6 +26,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import com.gulbyte.ikizle.TestClock;
 import com.gulbyte.ikizle.TestcontainersConfiguration;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
@@ -35,7 +35,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({ TestcontainersConfiguration.class, TestClock.class })
 class AuthIntegrationTest {
 
 	@Autowired
@@ -43,6 +43,9 @@ class AuthIntegrationTest {
 
 	@Autowired
 	JsonMapper json;
+
+	@Autowired
+	TestClock.MutableClock clock;
 
 	private ResultActions anonymous(String body) throws Exception {
 		return mvc.perform(post("/v1/auth/anonymous").contentType(MediaType.APPLICATION_JSON).content(body));
@@ -139,8 +142,8 @@ class AuthIntegrationTest {
 		JwtClaimsSet claims = JwtClaimsSet.builder()
 			.issuer(AuthProperties.ISSUER)
 			.subject(UUID.randomUUID().toString())
-			.issuedAt(Instant.now())
-			.expiresAt(Instant.now().plusSeconds(600))
+			.issuedAt(clock.instant())
+			.expiresAt(clock.instant().plusSeconds(600))
 			.build();
 		String forged = encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
 			.getTokenValue();

@@ -5,44 +5,34 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.time.Clock;
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.annotation.Primary;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.gulbyte.ikizle.TestClock;
 import com.gulbyte.ikizle.TestcontainersConfiguration;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import({ TestcontainersConfiguration.class, DailyIntegrationTest.FixedClock.class })
+@Import({ TestcontainersConfiguration.class, TestClock.class })
 class DailyIntegrationTest {
-
-	/** 2026-12-03 Perşembe, 21:00 UTC: günün bitmesine 3 saat var. */
-	static final Instant NOW = Instant.parse("2026-12-03T21:00:00Z");
-
-	@TestConfiguration(proxyBeanMethods = false)
-	static class FixedClock {
-
-		@Bean
-		@Primary
-		Clock fixedClock() {
-			return Clock.fixed(NOW, ZoneOffset.UTC);
-		}
-
-	}
 
 	@Autowired
 	MockMvc mvc;
+
+	@Autowired
+	TestClock.MutableClock clock;
+
+	@BeforeEach
+	void resetClock() {
+		clock.set(TestClock.START);
+	}
 
 	@Autowired
 	DailyService daily;

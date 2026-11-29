@@ -24,6 +24,8 @@ ikizle:
     epoch: 2026-12-01
     # Kaç gün ilerisi önceden üretilir (GDD 02 §2).
     days-ahead: 14
+    # Gün bittikten sonra gönderimin kabul edildiği süre (çevrimdışı oyun).
+    submit-grace: 24h
 
 management:
   endpoints:
