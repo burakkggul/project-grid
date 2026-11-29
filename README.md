@@ -98,7 +98,7 @@ Testler ve analiz:
 cd flutter-app && flutter analyze && flutter test
 ```
 
-Açılış ekranı günlük bulmaca (`lib/daily/`); pratik oradan açılır. Sunucu adresi derlemede verilir, varsayılan `https://ikizler.gulbyte.com` (uçlar `/api/v1/...`). Yerel sunucuyla denemek için (Docker Compose açıkken, telefon ya da emülatör bağlıyken):
+Açılış ekranı günlük bulmaca (`lib/daily/`); pratik oradan açılır. Sunucu adresi derlemede verilir, varsayılan `https://ikizle.gulbyte.com` (uçlar `/api/v1/...`). Yerel sunucuyla denemek için (Docker Compose açıkken, telefon ya da emülatör bağlıyken):
 
 ```bash
 adb reverse tcp:8080 tcp:8080
@@ -211,7 +211,7 @@ cd api && ./gradlew bootTestRun
 
 ## Sunucuyu kurmak (`compose/`)
 
-Beta evdeki sunucuda, canlı Türkiye'de bir VPS'te aynı dosyayla çalışır. Sunucu yalnızca `127.0.0.1:8080`'de dinler; TLS ve dış erişim ters vekilde. Alan adı `ikizler.gulbyte.com`: ters vekil bu adrese gelen istekleri olduğu gibi (önek silmeden) `127.0.0.1:8080`'e iletir. API `/api/v1/...`, sağlık kontrolü `/api/health`.
+Beta evdeki sunucuda, canlı Türkiye'de bir VPS'te aynı dosyayla çalışır. Sunucu yalnızca `127.0.0.1:8080`'de dinler; TLS ve dış erişim ters vekilde. Alan adı `ikizle.gulbyte.com`: ters vekil bu adrese gelen istekleri olduğu gibi (önek silmeden) `127.0.0.1:8080`'e iletir. API `/api/v1/...`, sağlık kontrolü `/api/health`.
 
 ```bash
 cd compose && cp .env.example .env

@@ -10,7 +10,7 @@ import 'auth_store.dart';
 /// `flutter run --dart-define=IKIZLE_API=http://10.0.2.2:8080`
 const String apiBaseUrl = String.fromEnvironment(
   'IKIZLE_API',
-  defaultValue: 'https://ikizler.gulbyte.com',
+  defaultValue: 'https://ikizle.gulbyte.com',
 );
 
 /// Sunucuya ulaşılamadı (internet yok, sunucu kapalı, zaman aşımı).
