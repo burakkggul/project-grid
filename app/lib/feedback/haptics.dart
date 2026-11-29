@@ -108,14 +108,15 @@ class HapticPattern {
     HapticFeedback.mediumImpact,
   );
 
-  /// Kombo: k vuruş (en fazla 4), 45 ms arayla, giderek güçlenir.
+  /// Kombo: k vuruş (en fazla 4), 74 ms arayla (90 ms'de bir; sakin
+  /// kademedeki birleşme notalarıyla aynı aralık), giderek güçlenir.
   static HapticPattern combo(int k) {
     const strength = [120, 170, 215, 255];
     final timings = <int>[0];
     final amplitudes = <int>[0];
     for (var i = 0; i < min(k, 4); i++) {
       if (i > 0) {
-        timings.add(45);
+        timings.add(74);
         amplitudes.add(0);
       }
       timings.add(16);

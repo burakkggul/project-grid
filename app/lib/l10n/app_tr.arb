@@ -50,5 +50,7 @@
   "timedInfo": "Hamle sınırı yok · büyük birleşme +2 sn, kombo +1 sn",
   "timedSubtitle": "Süreli · çevrimdışı",
   "ruleBigBoardInfoTimed": "5×5 tahta.",
-  "ruleMixedInfoTimed": "Rastgele iki kural."
+  "ruleMixedInfoTimed": "Rastgele iki kural.",
+  "soundOn": "Sesi aç",
+  "soundOff": "Sesi kapat"
 }

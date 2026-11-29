@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../board/board_view.dart';
 import '../board/cell_view.dart';
 import '../feedback/haptics.dart';
+import '../feedback/sfx.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/game_colors.dart';
 import 'practice_controller.dart';
@@ -75,6 +76,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     _pending = 0;
     _lastBeat = -1;
     _wasTimeUp = false;
+    Sfx.newGame();
     _flights.currentState?.clear();
   }
 
@@ -83,6 +85,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     if (_c.timeUp && !_wasTimeUp) {
       _wasTimeUp = true;
       Haptics.timeUp();
+      Sfx.ending();
       return;
     }
     if (!_c.clockRunning) return;
@@ -205,7 +208,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                               children: [
                                 BoardView(
                                   controller: _c,
-                                  onMove: Haptics.onMove,
+                                  onMove: _onMove,
                                   onPoints: _onPoints,
                                 ),
                                 // Son puan skora varınca açılır.
@@ -239,6 +242,24 @@ class _PracticeScreenState extends State<PracticeScreen> {
     );
   }
 
+  void _onMove(MoveOutcome outcome) {
+    Haptics.onMove(outcome);
+    // Müziğin heyecanı oyunun ilerleyişine bağlı: süreli oyunda geçen süre
+    // (ek süre müziği biraz sakinleştirir), değilse kullanılan hamle.
+    final game = outcome.game;
+    final double progress;
+    final bool finale;
+    if (_c.timed) {
+      final left = _c.timeLeft.inMilliseconds;
+      progress = 1 - left / timedLimit.inMilliseconds;
+      finale = left <= 10000;
+    } else {
+      progress = (game.movesUsed - 1) / game.moveBudget;
+      finale = game.movesLeft < 3;
+    }
+    Sfx.onMove(outcome, progress: progress.clamp(0.0, 1.0), finale: finale);
+  }
+
   Future<void> _showRules(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     // Kural ve sınır bağımsız: her kural hamle sınırıyla ya da süreyle
@@ -254,13 +275,32 @@ class _PracticeScreenState extends State<PracticeScreen> {
             shrinkWrap: true,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-                child: Text(
-                  l10n.chooseRule,
-                  style: GoogleFonts.nunito(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                  ),
+                padding: const EdgeInsets.fromLTRB(24, 0, 12, 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.chooseRule,
+                        style: GoogleFonts.nunito(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    // Ses aç/kapa: ayrı bir ayarlar ekranı olana kadar burada.
+                    ValueListenableBuilder(
+                      valueListenable: Sfx.enabled,
+                      builder: (context, on, _) => IconButton(
+                        tooltip: on ? l10n.soundOff : l10n.soundOn,
+                        icon: Icon(
+                          on
+                              ? Icons.volume_up_rounded
+                              : Icons.volume_off_rounded,
+                        ),
+                        onPressed: () => Sfx.setEnabled(!on),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Padding(

@@ -188,4 +188,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ruleMixedInfoTimed => 'Two random rules.';
+
+  @override
+  String get soundOn => 'Turn sound on';
+
+  @override
+  String get soundOff => 'Turn sound off';
 }

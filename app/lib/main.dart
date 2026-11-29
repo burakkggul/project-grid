@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'feedback/sfx.dart';
 import 'l10n/app_localizations.dart';
 import 'practice/practice_screen.dart';
 import 'practice/score_records.dart';
@@ -9,6 +12,8 @@ import 'theme/game_colors.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final records = await PrefsScoreRecords.load();
+  // Ses arka planda yüklenir; açılışı bekletmez.
+  unawaited(Sfx.init());
   runApp(GameApp(records: records));
 }
 

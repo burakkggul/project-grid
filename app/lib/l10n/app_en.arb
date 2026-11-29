@@ -116,5 +116,7 @@
   "timedInfo": "No move limit · big merge +2 s, combo +1 s",
   "timedSubtitle": "Timed · offline",
   "ruleBigBoardInfoTimed": "5×5 board.",
-  "ruleMixedInfoTimed": "Two random rules."
+  "ruleMixedInfoTimed": "Two random rules.",
+  "soundOn": "Turn sound on",
+  "soundOff": "Turn sound off"
 }

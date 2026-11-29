@@ -403,6 +403,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Two random rules.'**
   String get ruleMixedInfoTimed;
+
+  /// No description provided for @soundOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn sound on'**
+  String get soundOn;
+
+  /// No description provided for @soundOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn sound off'**
+  String get soundOff;
 }
 
 class _AppLocalizationsDelegate

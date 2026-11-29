@@ -184,4 +184,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ruleMixedInfoTimed => 'Rastgele iki kural.';
+
+  @override
+  String get soundOn => 'Sesi aç';
+
+  @override
+  String get soundOff => 'Sesi kapat';
 }
