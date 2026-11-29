@@ -17,7 +17,7 @@ class EngineClientTest {
 	private final JsonMapper json = JsonMapper.builder().build();
 
 	private EngineClient client(Path path) {
-		return new EngineClient(new EngineProperties(path, Duration.ofSeconds(5), 2), json);
+		return new EngineClient(new EngineProperties(path, Duration.ofSeconds(5), Duration.ofSeconds(60), 2, 3), json);
 	}
 
 	private final EngineClient engine = client(Path.of(System.getProperty("ikizle.engine.path")));
@@ -27,7 +27,9 @@ class EngineClientTest {
 		// 2026-12-03 Perşembe: Taşlar.
 		GeneratedDaily d = engine.generate(LocalDate.of(2026, 12, 3), 9);
 		assertThat(d.rule()).isEqualTo("stones");
-		assertThat(json.readTree(d.puzzleJson()).get("seed").asLong()).isEqualTo(9);
+		assertThat(json.readTree(d.puzzleJson()).get("rules").get(0).asString()).isEqualTo("stones");
+		assertThat(d.reference()).isPositive();
+		assertThat(d.attempts()).isPositive();
 	}
 
 	@Test

@@ -18,7 +18,11 @@ ikizle:
     # Derlenmiş `engine` programı (GDD 05 §1). Docker imajında /app/engine.
     path: ${IKIZLE_ENGINE_PATH:../engine/build/engine}
     timeout: 2s
+    # Üretimde zorluk botu birkaç seed deneyebilir.
+    generate-timeout: 60s
     max-concurrent: 4
+    # Zorluk botunun bulmaca başına oyun sayısı (GDD 02 §2).
+    bot-runs: 50
   daily:
     # 1 numaralı bulmacanın günü. Bulmaca no = bu günden beri geçen gün + 1.
     epoch: 2026-12-01

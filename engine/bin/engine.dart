@@ -38,7 +38,9 @@ Future<void> main(List<String> arguments) async {
         'generate',
         ArgParser()
           ..addOption('date', mandatory: true, help: 'UTC günü, YYYY-MM-DD')
-          ..addOption('seed', mandatory: true, help: 'uint32 seed'))
+          ..addOption('seed', mandatory: true, help: 'uint32 seed')
+          ..addOption('runs',
+              defaultsTo: '50', help: 'Bulmaca başına bot oyunu'))
     ..addFlag('help', abbr: 'h', negatable: false);
 
   final ArgResults args;
@@ -93,7 +95,11 @@ int _generate(ArgResults args) {
   try {
     final seed = int.tryParse(args.option('seed')!);
     if (seed == null) throw FormatException('seed tamsayı olmalı');
-    stdout.writeln(generateDaily(date: args.option('date')!, seed: seed));
+    final runs = int.tryParse(args.option('runs')!);
+    if (runs == null) throw FormatException('runs tamsayı olmalı');
+    stdout.writeln(
+      generateDaily(date: args.option('date')!, seed: seed, runs: runs),
+    );
     return 0;
   } on FormatException catch (e) {
     stdout.writeln(jsonEncode({'error': 'Hatalı girdi: ${e.message}'}));

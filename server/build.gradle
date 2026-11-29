@@ -63,6 +63,8 @@ tasks.named('test') {
 	dependsOn 'compileEngine'
 	systemProperty 'ikizle.engine.path', engineExe.get().asFile.absolutePath
 	systemProperty 'ikizle.auth.jwt-secret', testJwtSecret
+	// Testlerde zorluk botu az oynar: açılışta 15 gün üretilir.
+	systemProperty 'ikizle.engine.bot-runs', '3'
 }
 
 ['bootRun', 'bootTestRun'].each { name ->

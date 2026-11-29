@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -54,35 +55,42 @@ public class EngineClient {
 		ObjectNode input = json.createObjectNode();
 		input.set("puzzle", json.readTree(puzzleJson));
 		input.put("moves", moves);
-		Output out = run(List.of("verify"), json.writeValueAsString(input));
+		Output out = run(List.of("verify"), json.writeValueAsString(input), props.timeout());
 		if (out.exitCode() != EXIT_OK && out.exitCode() != EXIT_INVALID_MOVES) {
 			throw new EngineException("verify hatalı girdi: " + out.stdout());
 		}
 		return json.readValue(out.stdout(), VerifyResult.class);
 	}
 
-	/** Günün bulmacasını üretir. Kural core'daki takvimden gelir. */
+	/**
+	 * Günün bulmacasını üretir. Kural core'daki takvimden gelir; zorluk botu
+	 * bandın dışındaki tahtaları eler, bu yüzden dönen bulmacanın seed'i
+	 * verilenden farklı olabilir.
+	 */
 	public GeneratedDaily generate(LocalDate date, long seed) {
-		Output out = run(List.of("generate", "--date", date.toString(), "--seed", Long.toString(seed)), "");
+		Output out = run(List.of("generate", "--date", date.toString(), "--seed", Long.toString(seed), "--runs",
+				Integer.toString(props.botRuns())), "", props.generateTimeout());
 		if (out.exitCode() != EXIT_OK) {
 			throw new EngineException("generate başarısız: " + out.stdout());
 		}
 		JsonNode node = json.readTree(out.stdout());
+		JsonNode d = node.get("difficulty");
 		return new GeneratedDaily(LocalDate.parse(node.get("date").asString()), node.get("rule").asString(),
-				json.writeValueAsString(node.get("puzzle")));
+				json.writeValueAsString(node.get("puzzle")), d.get("median").asInt(), d.get("reference").asInt(),
+				d.get("accepted").asBoolean(), node.get("attempts").asInt());
 	}
 
 	private record Output(int exitCode, String stdout) {
 	}
 
-	private Output run(List<String> args, String stdin) {
+	private Output run(List<String> args, String stdin, Duration timeout) {
 		List<String> command = new ArrayList<>();
 		command.add(props.path().toString());
 		command.addAll(args);
 		boolean acquired = false;
 		Process process = null;
 		try {
-			acquired = slots.tryAcquire(props.timeout().toMillis(), TimeUnit.MILLISECONDS);
+			acquired = slots.tryAcquire(timeout.toMillis(), TimeUnit.MILLISECONDS);
 			if (!acquired) {
 				throw new EngineException("engine meşgul: " + props.maxConcurrent() + " çağrı sürüyor");
 			}
@@ -100,10 +108,10 @@ public class EngineClient {
 			try (OutputStream in = process.getOutputStream()) {
 				in.write(stdin.getBytes(StandardCharsets.UTF_8));
 			}
-			if (!process.waitFor(props.timeout().toMillis(), TimeUnit.MILLISECONDS)) {
+			if (!process.waitFor(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
 				throw new EngineException("engine zaman aşımı: " + args.getFirst());
 			}
-			String text = new String(read.get(props.timeout().toMillis(), TimeUnit.MILLISECONDS),
+			String text = new String(read.get(timeout.toMillis(), TimeUnit.MILLISECONDS),
 					StandardCharsets.UTF_8).strip();
 			return new Output(process.exitValue(), text);
 		}

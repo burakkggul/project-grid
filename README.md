@@ -167,8 +167,10 @@ cd engine && dart run engine generate --date 2026-12-03 --seed 9
 ```
 
 ```json
-{"date":"2026-12-03","rule":"stones","puzzle":{"seed":9,"size":4,"moveBudget":60,"rules":["stones"],"walls":[],"stones":[[3,0],[3,3]],"rulesetVersion":1}}
+{"date":"2026-12-03","rule":"stones","puzzle":{"seed":9,...},"difficulty":{"median":771,"reference":762,"accepted":true},"attempts":1}
 ```
+
+Zorluk botu (`engine/lib/bot.dart`) bulmacayı 50 farklı stratejiyle oynar. Skorların medyanı kuralın referans medyanının ±%25'i içindeyse bulmaca kabul edilir; değilse seed'den türetilen sıradaki seed denenir (en fazla 20). Bu yüzden çıktıdaki seed girdidekinden farklı olabilir. Referanslar `engine/lib/difficulty.dart`'ta; kurallar ya da bot değişirse yeniden kalibre edilmeli. `--runs` bot oyun sayısını değiştirir (testlerde az).
 
 Hatalı girdide `{"error": "..."}` yazar ve 2 ile çıkar.
 

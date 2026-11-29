@@ -3,28 +3,54 @@
 /// Günün kuralı `core`'daki haftalık takvimden gelir, sunucu takvimi
 /// kendisi bilmez. Seed'i sunucu seçer ve gizli tutar.
 ///
-/// Zorluk doğrulama botu sonra eklenecek: o zaman bu komut seed'i reddedip
-/// başka seed deneyebilecek. Çıktı biçimi değişmez.
+/// Zorluk botu bulmacayı oynar; zorluk bandın dışındaysa seed'den türetilen
+/// sıradaki seed denenir (en fazla [maxAttempts]). Bu yüzden çıktıdaki
+/// bulmacanın seed'i girdidekinden farklı olabilir.
 library;
 
 import 'dart:convert';
 
 import 'package:core/core.dart';
 
+import 'difficulty.dart';
+
 /// [date]: `YYYY-MM-DD` (UTC günü). [seed]: uint32.
 ///
-/// Çıktı tek satır JSON: `{"date": "...", "rule": "walls", "puzzle": {...}}`.
+/// Çıktı tek satır JSON:
+/// `{"date": "...", "rule": "walls", "puzzle": {...},
+///   "difficulty": {"median": ..., "reference": ..., "accepted": true},
+///   "attempts": 1}`.
+/// [runs]: bulmaca başına bot oyunu (testlerde az).
 /// Hatalı girdide [FormatException].
-String generateDaily({required String date, required int seed}) {
+String generateDaily({required String date, required int seed, int runs = 50}) {
   final day = _parseDate(date);
   if (seed < 0 || seed > 0xFFFFFFFF) {
     throw FormatException('seed 0 ile 4294967295 arasında olmalı', '$seed');
   }
+  if (runs < 1) throw FormatException('runs en az 1 olmalı', '$runs');
   final rule = DailyRule.forDate(day);
+  // Sonraki seed'ler girdiden deterministik türetilir: aynı girdi aynı
+  // bulmacayı verir.
+  final next = Mulberry32(seed ^ 0x27D4EB2F);
+  var candidate = seed;
+  ({Puzzle puzzle, Difficulty difficulty})? best;
+  var attempts = 0;
+  while (attempts < maxAttempts) {
+    attempts++;
+    final puzzle = buildPuzzle(candidate, rule);
+    final d = checkDifficulty(puzzle, rule, runs: runs);
+    if (best == null || d.distance < best.difficulty.distance) {
+      best = (puzzle: puzzle, difficulty: d);
+    }
+    if (d.accepted) break;
+    candidate = next.next();
+  }
   return jsonEncode({
     'date': date,
     'rule': rule.name,
-    'puzzle': buildPuzzle(seed, rule).toJson(),
+    'puzzle': best!.puzzle.toJson(),
+    'difficulty': best.difficulty.toJson(),
+    'attempts': attempts,
   });
 }
 

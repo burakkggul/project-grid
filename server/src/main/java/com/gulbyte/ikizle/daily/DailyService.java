@@ -79,6 +79,10 @@ public class DailyService {
 			long seed = random.nextLong(0x1_0000_0000L);
 			GeneratedDaily g = engine.generate(d, seed);
 			repo.insertIfAbsent(new Daily(d, puzzleNo(d), g.rule(), g.puzzleJson()));
+			if (!g.accepted()) {
+				log.warn("{} için banda giren bulmaca bulunamadı, en yakını seçildi: medyan {} / referans {} ({} deneme)",
+						d, g.botMedian(), g.reference(), g.attempts());
+			}
 			made++;
 		}
 		if (made > 0) {
