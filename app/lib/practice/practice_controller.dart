@@ -76,9 +76,44 @@ class PracticeController extends ChangeNotifier {
     Elapsed? clock,
   }) : _random = random ?? Random(),
        _records = records ?? MemoryScoreRecords(),
-       _clock = clock ?? _stopwatchClock() {
+       _clock = clock ?? _stopwatchClock(),
+       _fixed = null,
+       analyticsCategory = 'practice' {
     _start(rule, timed: timed);
   }
+
+  /// Günlük bulmaca: sunucudan gelen sabit [puzzle], geri alma ve yeni oyun
+  /// yok. [moves] verilirse oyun o hamlelerden devam eder (yarıda kalan
+  /// resmî deneme). Hamle bütçeli; süreli günlük yok.
+  PracticeController.fixed({
+    required Puzzle puzzle,
+    required DailyRule rule,
+    String moves = '',
+  }) : _random = Random(),
+       _records = MemoryScoreRecords(),
+       _clock = _stopwatchClock(),
+       _fixed = puzzle,
+       analyticsCategory = 'daily' {
+    _start(rule, timed: false);
+    for (final code in moves.split('')) {
+      final out = _game.move(Direction.fromCode(code));
+      if (!out.valid) break;
+      _game = out.game;
+      _breakdown = _breakdown.add(out);
+      _moves.write(code);
+    }
+    if (_game.isOver) _finish();
+  }
+
+  /// Sabit bulmaca (günlük). `null`: pratik, seed rastgele.
+  final Puzzle? _fixed;
+
+  /// Analitik olaylarının kategorisi: `practice` ya da `daily`.
+  final String analyticsCategory;
+
+  /// Bu oyunda oynanan hamleler (`L`, `R`, `U`, `D`). Sunucuya gönderilen
+  /// dizi budur.
+  final StringBuffer _moves = StringBuffer();
 
   final Random _random;
   final ScoreRecords _records;
@@ -113,6 +148,15 @@ class PracticeController extends ChangeNotifier {
 
   DailyRule get rule => _rule;
 
+  /// Oynanan hamle dizisi, ör. `LURD`.
+  String get moves => _moves.toString();
+
+  /// Günlük bulmaca mı?
+  bool get isFixed => _fixed != null;
+
+  /// Bu oyunda geçen süre (uygulama açıkken).
+  Duration get elapsed => _watch.elapsed;
+
   /// Süreli mi? Süreli oyunda hamle sınırı yok; kural yine seçilen kuraldır.
   bool get timed => _timed;
   int get seed => _seed;
@@ -120,7 +164,7 @@ class PracticeController extends ChangeNotifier {
   ScoreBreakdown get breakdown => _breakdown;
 
   /// Zamana karşı modda geri alma yok: süreyle birlikte istismar edilir.
-  bool get canUndo => !_timed && _history.isNotEmpty;
+  bool get canUndo => !_timed && _fixed == null && _history.isNotEmpty;
 
   /// Oyun bitti mi: tahta tıkandı, hamle bitti ya da süre doldu.
   bool get isOver => _game.isOver || _timeUp;
@@ -159,6 +203,7 @@ class PracticeController extends ChangeNotifier {
 
   /// Yeni oyun. Verilmeyen [rule] ve [timed] mevcut oyundaki gibi kalır.
   void newGame([DailyRule? rule, bool? timed]) {
+    assert(_fixed == null, 'Günlük bulmacada yeni oyun yok');
     _start(rule ?? _rule, timed: timed ?? _timed);
     notifyListeners();
   }
@@ -171,6 +216,7 @@ class PracticeController extends ChangeNotifier {
       _history.add((game: _game, breakdown: _breakdown));
       _game = outcome.game;
       _breakdown = _breakdown.add(outcome);
+      _moves.write(direction.code);
       if (_timed) _afterTimedMove(outcome);
       if (isOver) _finish();
       notifyListeners();
@@ -183,9 +229,13 @@ class PracticeController extends ChangeNotifier {
     final last = _history.removeLast();
     _game = last.game;
     _breakdown = last.breakdown;
+    final m = moves;
+    _moves
+      ..clear()
+      ..write(m.substring(0, m.length - 1));
     _generation++;
     _undos++;
-    Analytics.event('practice', 'undo', name: recordKey);
+    Analytics.event(analyticsCategory, 'undo', name: recordKey);
     notifyListeners();
   }
 
@@ -273,13 +323,13 @@ class PracticeController extends ChangeNotifier {
         ? 'budget'
         : 'stuck';
     void e(String action, num value) =>
-        Analytics.event('practice', action, name: key, value: value);
+        Analytics.event(analyticsCategory, action, name: key, value: value);
     e('complete', _game.score);
     e('max_tile', _game.maxTile);
     e('moves', _game.movesUsed);
     e('seconds', _watch.elapsed.inSeconds);
     e('undos', _undos);
-    Analytics.event('practice', 'end_reason', name: '$key.$reason');
+    Analytics.event(analyticsCategory, 'end_reason', name: '$key.$reason');
     if (isNewRecord) e('record', _game.score);
   }
 
@@ -287,7 +337,7 @@ class PracticeController extends ChangeNotifier {
     // Bitmeden bırakılan oyun (yeni oyun ya da kural değişikliği).
     if (_hasGame && !isOver && _game.movesUsed > 0) {
       Analytics.event(
-        'practice',
+        analyticsCategory,
         'abandon',
         name: recordKey,
         value: _game.movesUsed,
@@ -299,8 +349,9 @@ class PracticeController extends ChangeNotifier {
     _rule = rule;
     _timed = timed;
     // uint32 seed. `1 << 32` web'de taşabileceği için sabit yazıldı.
-    _seed = _random.nextInt(0x100000000);
-    final puzzle = buildPuzzle(_seed, _rule);
+    final fixed = _fixed;
+    _seed = fixed?.seed ?? _random.nextInt(0x100000000);
+    final puzzle = fixed ?? buildPuzzle(_seed, _rule);
     _game = Game.start(
       timed
           ? Puzzle(
@@ -316,6 +367,7 @@ class PracticeController extends ChangeNotifier {
     _breakdown = const ScoreBreakdown();
     _bestBefore = _records.best(recordKey);
     _history.clear();
+    _moves.clear();
     _left = timedLimit;
     _runningSince = null;
     _started = false;
@@ -328,6 +380,6 @@ class PracticeController extends ChangeNotifier {
     _watch
       ..reset()
       ..start();
-    Analytics.event('practice', 'start', name: recordKey);
+    Analytics.event(analyticsCategory, 'start', name: recordKey);
   }
 }

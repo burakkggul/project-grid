@@ -427,6 +427,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Helps us improve the game. Anonymous, no personal data.'**
   String get analyticsInfo;
+
+  /// No description provided for @dailyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily puzzle'**
+  String get dailyTitle;
+
+  /// No description provided for @puzzleNo.
+  ///
+  /// In en, this message translates to:
+  /// **'#{n}'**
+  String puzzleNo(int n);
+
+  /// No description provided for @dailyRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s rule: {rule}'**
+  String dailyRule(String rule);
+
+  /// No description provided for @dailySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One official try · no undo'**
+  String get dailySubtitle;
+
+  /// No description provided for @play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get play;
+
+  /// No description provided for @continueGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueGame;
+
+  /// No description provided for @practice.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get practice;
+
+  /// No description provided for @leaderboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaderboard'**
+  String get leaderboard;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @nextPuzzleIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next puzzle in {time}'**
+  String nextPuzzleIn(String time);
+
+  /// No description provided for @betterThan.
+  ///
+  /// In en, this message translates to:
+  /// **'Better than {pct} of players'**
+  String betterThan(String pct);
+
+  /// No description provided for @firstToday.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re the first to play today'**
+  String get firstToday;
+
+  /// No description provided for @rankOf.
+  ///
+  /// In en, this message translates to:
+  /// **'#{rank} of {players}'**
+  String rankOf(int rank, int players);
+
+  /// No description provided for @streakDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}-day streak'**
+  String streakDays(int n);
+
+  /// No description provided for @offlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the server'**
+  String get offlineTitle;
+
+  /// No description provided for @offlineInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'The daily puzzle needs an internet connection to start. Practice works offline.'**
+  String get offlineInfo;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @submitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending your score…'**
+  String get submitting;
+
+  /// No description provided for @pendingSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your score will be sent when you\'re online.'**
+  String get pendingSubmit;
+
+  /// No description provided for @todayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s puzzle is done'**
+  String get todayDone;
+
+  /// No description provided for @scopeGlobal.
+  ///
+  /// In en, this message translates to:
+  /// **'Global'**
+  String get scopeGlobal;
+
+  /// No description provided for @scopeCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get scopeCountry;
+
+  /// No description provided for @noPlayersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No one has played yet'**
+  String get noPlayersYet;
+
+  /// No description provided for @you.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get you;
+
+  /// No description provided for @dailyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get dailyError;
 }
 
 class _AppLocalizationsDelegate

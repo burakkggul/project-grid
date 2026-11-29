@@ -4,4 +4,7 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Yalnızca debug: yerel sunucuya http ile bağlanmak için
+         (ör. adb reverse ile http://localhost:8080). Release'te https. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>

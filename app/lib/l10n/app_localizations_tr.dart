@@ -197,4 +197,92 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get analyticsInfo =>
       'Oyunu geliştirmemize yardım eder. Anonimdir, kişisel veri içermez.';
+
+  @override
+  String get dailyTitle => 'Günün bulmacası';
+
+  @override
+  String puzzleNo(int n) {
+    return '#$n';
+  }
+
+  @override
+  String dailyRule(String rule) {
+    return 'Günün kuralı: $rule';
+  }
+
+  @override
+  String get dailySubtitle => 'Tek resmî deneme · geri alma yok';
+
+  @override
+  String get play => 'Oyna';
+
+  @override
+  String get continueGame => 'Devam et';
+
+  @override
+  String get practice => 'Pratik';
+
+  @override
+  String get leaderboard => 'Sıralama';
+
+  @override
+  String get home => 'Ana ekran';
+
+  @override
+  String nextPuzzleIn(String time) {
+    return 'Sonraki bulmaca: $time';
+  }
+
+  @override
+  String betterThan(String pct) {
+    return 'Oyuncuların $pct iyi';
+  }
+
+  @override
+  String get firstToday => 'Bugün ilk oynayan sensin';
+
+  @override
+  String rankOf(int rank, int players) {
+    return '$players oyuncu içinde $rank.';
+  }
+
+  @override
+  String streakDays(int n) {
+    return '$n günlük seri';
+  }
+
+  @override
+  String get offlineTitle => 'Sunucuya ulaşılamadı';
+
+  @override
+  String get offlineInfo =>
+      'Günün bulmacasını başlatmak için internet gerekir. Pratik çevrimdışı da oynanır.';
+
+  @override
+  String get retry => 'Tekrar dene';
+
+  @override
+  String get submitting => 'Skor gönderiliyor…';
+
+  @override
+  String get pendingSubmit => 'Skor, bağlantı gelince gönderilecek.';
+
+  @override
+  String get todayDone => 'Bugünün bulmacası tamam';
+
+  @override
+  String get scopeGlobal => 'Dünya';
+
+  @override
+  String get scopeCountry => 'Ülke';
+
+  @override
+  String get noPlayersYet => 'Henüz kimse oynamadı';
+
+  @override
+  String get you => 'Sen';
+
+  @override
+  String get dailyError => 'Bir şeyler ters gitti. Lütfen tekrar dene.';
 }

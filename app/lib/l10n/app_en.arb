@@ -120,5 +120,76 @@
   "soundOn": "Turn sound on",
   "soundOff": "Turn sound off",
   "analytics": "Usage statistics",
-  "analyticsInfo": "Helps us improve the game. Anonymous, no personal data."
+  "analyticsInfo": "Helps us improve the game. Anonymous, no personal data.",
+  "dailyTitle": "Daily puzzle",
+  "puzzleNo": "#{n}",
+  "@puzzleNo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRule": "Today's rule: {rule}",
+  "@dailyRule": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "dailySubtitle": "One official try · no undo",
+  "play": "Play",
+  "continueGame": "Continue",
+  "practice": "Practice",
+  "leaderboard": "Leaderboard",
+  "home": "Home",
+  "nextPuzzleIn": "Next puzzle in {time}",
+  "@nextPuzzleIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "betterThan": "Better than {pct} of players",
+  "@betterThan": {
+    "placeholders": {
+      "pct": {
+        "type": "String",
+        "description": "TR: \"%88'inden\" gibi ekli yüzde, EN: \"88%\""
+      }
+    }
+  },
+  "firstToday": "You're the first to play today",
+  "rankOf": "#{rank} of {players}",
+  "@rankOf": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "players": {
+        "type": "int"
+      }
+    }
+  },
+  "streakDays": "{n}-day streak",
+  "@streakDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineTitle": "Can't reach the server",
+  "offlineInfo": "The daily puzzle needs an internet connection to start. Practice works offline.",
+  "retry": "Retry",
+  "submitting": "Sending your score…",
+  "pendingSubmit": "Your score will be sent when you're online.",
+  "todayDone": "Today's puzzle is done",
+  "scopeGlobal": "Global",
+  "scopeCountry": "Country",
+  "noPlayersYet": "No one has played yet",
+  "you": "You",
+  "dailyError": "Something went wrong. Please try again."
 }

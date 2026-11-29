@@ -6,6 +6,9 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../board/board_view.dart';
+import '../daily/daily_session.dart';
+import '../daily/format.dart';
+import '../daily/leaderboard_sheet.dart';
 import '../board/cell_view.dart';
 import '../feedback/haptics.dart';
 import '../analytics/analytics.dart';
@@ -20,7 +23,11 @@ import 'score_records.dart';
 /// Yerleşim Figma "Game" ekranını izler (başlık, istatistik kartları,
 /// hamle çubuğu, kural kartı, tahta).
 class PracticeScreen extends StatefulWidget {
-  const PracticeScreen({super.key, this.controller, this.records});
+  const PracticeScreen({super.key, this.controller, this.records, this.daily});
+
+  /// Günlük bulmaca: denetleyici oturumdan gelir, geri alma ve kural seçimi
+  /// yok, oyun sonunda sunucunun sonucu gösterilir.
+  final DailySession? daily;
 
   /// Testlerde sabit seed'li bir denetleyici vermek için.
   final PracticeController? controller;
@@ -34,7 +41,9 @@ class PracticeScreen extends StatefulWidget {
 
 class _PracticeScreenState extends State<PracticeScreen> {
   late final PracticeController _c =
-      widget.controller ?? PracticeController(records: widget.records);
+      widget.controller ??
+      widget.daily?.controller ??
+      PracticeController(records: widget.records);
 
   final _scoreKey = GlobalKey();
   final _flights = GlobalKey<ScoreFlightLayerState>();
@@ -65,7 +74,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
   void dispose() {
     _lifecycle.dispose();
     _c.removeListener(_onController);
-    if (widget.controller == null) _c.dispose();
+    if (widget.controller == null && widget.daily == null) _c.dispose();
     super.dispose();
   }
 
@@ -138,26 +147,47 @@ class _PracticeScreenState extends State<PracticeScreen> {
                             child: SingleChildScrollView(
                               child: Column(
                                 children: [
-                                  _Header(
-                                    title:
-                                        '${l10n.practiceTitle} · '
-                                        '${ruleName(l10n, _c.rule)}',
-                                    subtitle: compact
-                                        ? null
-                                        : _c.timed
-                                        ? l10n.timedSubtitle
-                                        : l10n.practiceSubtitle,
-                                    leading: _CircleButton(
-                                      icon: Icons.refresh_rounded,
-                                      tooltip: l10n.newGame,
-                                      onPressed: () => _c.newGame(),
+                                  if (widget.daily case final daily?)
+                                    _Header(
+                                      title:
+                                          '${l10n.puzzleNo(daily.puzzleNo)} · '
+                                          '${ruleName(l10n, _c.rule)}',
+                                      subtitle: compact
+                                          ? null
+                                          : l10n.dailySubtitle,
+                                      leading: _CircleButton(
+                                        icon: Icons.arrow_back_rounded,
+                                        tooltip: l10n.home,
+                                        onPressed: () =>
+                                            Navigator.maybePop(context),
+                                      ),
+                                      trailing: _CircleButton(
+                                        icon: Icons.info_outline_rounded,
+                                        tooltip: ruleName(l10n, _c.rule),
+                                        onPressed: () => _showRuleInfo(context),
+                                      ),
+                                    )
+                                  else
+                                    _Header(
+                                      title:
+                                          '${l10n.practiceTitle} · '
+                                          '${ruleName(l10n, _c.rule)}',
+                                      subtitle: compact
+                                          ? null
+                                          : _c.timed
+                                          ? l10n.timedSubtitle
+                                          : l10n.practiceSubtitle,
+                                      leading: _CircleButton(
+                                        icon: Icons.refresh_rounded,
+                                        tooltip: l10n.newGame,
+                                        onPressed: () => _c.newGame(),
+                                      ),
+                                      trailing: _CircleButton(
+                                        icon: Icons.info_outline_rounded,
+                                        tooltip: l10n.chooseRule,
+                                        onPressed: () => _showRules(context),
+                                      ),
                                     ),
-                                    trailing: _CircleButton(
-                                      icon: Icons.info_outline_rounded,
-                                      tooltip: l10n.chooseRule,
-                                      onPressed: () => _showRules(context),
-                                    ),
-                                  ),
                                   SizedBox(height: compact ? 10 : 16),
                                   _Stats(
                                     game: _c.game,
@@ -191,7 +221,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                       rule: _c.rule,
                                       game: _c.game,
                                       compact: compact,
-                                      onTap: () => _showRules(context),
+                                      onTap: () => widget.daily != null
+                                          ? _showRuleInfo(context)
+                                          : _showRules(context),
                                     ),
                                   ],
                                 ],
@@ -215,7 +247,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                 // Son puan skora varınca açılır.
                                 if (_c.isOver && _pending == 0)
                                   Positioned.fill(
-                                    child: _GameOver(controller: _c),
+                                    child: widget.daily != null
+                                        ? _DailyOver(session: widget.daily!)
+                                        : _GameOver(controller: _c),
                                   ),
                               ],
                             ),
@@ -223,7 +257,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                           const SizedBox(height: 8),
                           _Footer(
                             hint: compact ? null : l10n.swipeHint,
-                            undoLabel: l10n.undo,
+                            undoLabel: widget.daily != null ? null : l10n.undo,
                             onUndo: _c.canUndo ? _c.undo : null,
                           ),
                         ],
@@ -259,6 +293,43 @@ class _PracticeScreenState extends State<PracticeScreen> {
       finale = game.movesLeft < 3;
     }
     Sfx.onMove(outcome, progress: progress.clamp(0.0, 1.0), finale: finale);
+  }
+
+  /// Günlük bulmacada ⓘ: yalnızca günün kuralını anlatır.
+  Future<void> _showRuleInfo(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Row(
+            children: [
+              _RuleIcons(rules: _c.game.rules, rule: _c.rule, size: 40),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.ruleTitle(ruleName(l10n, _c.rule)),
+                      style: GoogleFonts.nunito(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(ruleInfo(l10n, _c.rule)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _showRules(BuildContext context) async {
@@ -954,7 +1025,9 @@ class _Footer extends StatelessWidget {
 
   /// Büyük yazıda gizlenir (null): yer tahtaya kalır.
   final String? hint;
-  final String undoLabel;
+
+  /// `null`: geri alma düğmesi yok (günlük bulmaca).
+  final String? undoLabel;
   final VoidCallback? onUndo;
 
   @override
@@ -974,15 +1047,16 @@ class _Footer extends StatelessWidget {
                   ),
                 ),
         ),
-        TextButton.icon(
-          onPressed: onUndo,
-          icon: const Icon(Icons.undo_rounded, size: 18),
-          label: Text(undoLabel),
-          style: TextButton.styleFrom(
-            foregroundColor: colors.accent,
-            textStyle: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+        if (undoLabel case final undoLabel?)
+          TextButton.icon(
+            onPressed: onUndo,
+            icon: const Icon(Icons.undo_rounded, size: 18),
+            label: Text(undoLabel),
+            style: TextButton.styleFrom(
+              foregroundColor: colors.accent,
+              textStyle: GoogleFonts.nunito(fontWeight: FontWeight.w800),
+            ),
           ),
-        ),
       ],
     );
   }
@@ -1157,6 +1231,127 @@ class _GameOver extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Günlük bulmacanın sonu: sunucunun sonucu (sıra, yüzdelik, seri),
+/// gönderim bekliyorsa durumu (GDD 03 "Sonuç ekranı").
+class _DailyOver extends StatelessWidget {
+  const _DailyOver({required this.session});
+
+  final DailySession session;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = GameColors.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.bg.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(16),
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.5,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: ListenableBuilder(
+            listenable: session,
+            builder: (context, _) => _content(context, colors),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context, GameColors colors) {
+    final l10n = AppLocalizations.of(context);
+    final c = session.controller!;
+    final game = c.game;
+    final number = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toString(),
+    );
+    final detail = GoogleFonts.nunito(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: colors.textSecondary,
+    );
+    final strong = GoogleFonts.nunito(
+      fontSize: 16,
+      fontWeight: FontWeight.w800,
+      color: colors.textPrimary,
+    );
+    final reason = game.movesLeft <= 0 ? l10n.outOfMoves : l10n.noMovesLeft;
+    final result = session.result;
+    final List<Widget> status;
+    if (result != null && result['score'] != null) {
+      status = dailyResultLines(
+        context,
+        result,
+        strong: strong,
+        detail: detail,
+      );
+    } else if (session.submitState == SubmitState.pending) {
+      status = [
+        Text(l10n.pendingSubmit, style: detail),
+        const SizedBox(height: 8),
+        _LipButton(
+          label: l10n.retry,
+          outlined: true,
+          onPressed: session.submit,
+        ),
+      ];
+    } else {
+      status = [
+        const SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(strokeWidth: 2.5),
+        ),
+        const SizedBox(height: 6),
+        Text(l10n.submitting, style: detail),
+      ];
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('${l10n.gameOver} · $reason', style: _label(colors)),
+        const SizedBox(height: 6),
+        Text(
+          number.format(game.score),
+          style: GoogleFonts.nunito(
+            fontSize: 52,
+            fontWeight: FontWeight.w900,
+            color: colors.textPrimary,
+            height: 1.1,
+          ),
+        ),
+        const SizedBox(height: 8),
+        ...status,
+        const SizedBox(height: 10),
+        _Breakdown(breakdown: c.breakdown, number: number, colors: colors),
+        const SizedBox(height: 8),
+        Text(l10n.maxTile(number.format(game.maxTile)), style: detail),
+        if (game.rules.contains(Rule.stones))
+          Text(l10n.stonesBroken(game.stonesBroken), style: detail),
+        const SizedBox(height: 18),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _LipButton(
+              label: l10n.home,
+              outlined: true,
+              onPressed: () => Navigator.maybePop(context),
+            ),
+            const SizedBox(width: 12),
+            _LipButton(
+              label: l10n.leaderboard,
+              onPressed: () => showLeaderboard(context, session),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 /// "Yeni rekor!" damgası: büyükten küçülerek yerine oturur (GDD 04 §2.3).

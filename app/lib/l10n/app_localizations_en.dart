@@ -201,4 +201,92 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get analyticsInfo =>
       'Helps us improve the game. Anonymous, no personal data.';
+
+  @override
+  String get dailyTitle => 'Daily puzzle';
+
+  @override
+  String puzzleNo(int n) {
+    return '#$n';
+  }
+
+  @override
+  String dailyRule(String rule) {
+    return 'Today\'s rule: $rule';
+  }
+
+  @override
+  String get dailySubtitle => 'One official try · no undo';
+
+  @override
+  String get play => 'Play';
+
+  @override
+  String get continueGame => 'Continue';
+
+  @override
+  String get practice => 'Practice';
+
+  @override
+  String get leaderboard => 'Leaderboard';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String nextPuzzleIn(String time) {
+    return 'Next puzzle in $time';
+  }
+
+  @override
+  String betterThan(String pct) {
+    return 'Better than $pct of players';
+  }
+
+  @override
+  String get firstToday => 'You\'re the first to play today';
+
+  @override
+  String rankOf(int rank, int players) {
+    return '#$rank of $players';
+  }
+
+  @override
+  String streakDays(int n) {
+    return '$n-day streak';
+  }
+
+  @override
+  String get offlineTitle => 'Can\'t reach the server';
+
+  @override
+  String get offlineInfo =>
+      'The daily puzzle needs an internet connection to start. Practice works offline.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get submitting => 'Sending your score…';
+
+  @override
+  String get pendingSubmit => 'Your score will be sent when you\'re online.';
+
+  @override
+  String get todayDone => 'Today\'s puzzle is done';
+
+  @override
+  String get scopeGlobal => 'Global';
+
+  @override
+  String get scopeCountry => 'Country';
+
+  @override
+  String get noPlayersYet => 'No one has played yet';
+
+  @override
+  String get you => 'You';
+
+  @override
+  String get dailyError => 'Something went wrong. Please try again.';
 }

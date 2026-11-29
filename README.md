@@ -88,6 +88,8 @@ cd app && flutter run
 | `lib/board/` | Tahta: jestler, girdi tamponu, animasyon planı (`move_animation.dart`, Flutter'dan bağımsız ve test edilir), kare görünümü |
 | `lib/theme/` | Figma "UI v0" renkleri (açık/koyu tema, kare paleti) |
 | `lib/feedback/` | Titreşim (şimdilik `HapticFeedback` yedekleri) |
+| `lib/daily/` | Ana ekran ve günlük bulmaca: başlatma, cihazda devam, gönderim ve yeniden deneme (`DailySession`), sıralama |
+| `lib/online/` | Sunucu istemcisi (`Api`): anonim giriş, token yenileme, uçlar |
 | `lib/l10n/` | TR/EN metinler (ARB). `app_localizations*.dart` bunlardan üretilir |
 
 Testler ve analiz:
@@ -95,6 +97,18 @@ Testler ve analiz:
 ```bash
 cd app && flutter analyze && flutter test
 ```
+
+Açılış ekranı günlük bulmaca (`lib/daily/`); pratik oradan açılır. Sunucu adresi derlemede verilir, varsayılan `https://api.gulbyte.com`. Yerel sunucuyla denemek için (Docker Compose açıkken, telefon ya da emülatör bağlıyken):
+
+```bash
+adb reverse tcp:8080 tcp:8080
+```
+
+```bash
+cd app && flutter run --dart-define=IKIZLE_API=http://localhost:8080
+```
+
+Debug derlemesi `http` bağlantısına izin verir; release yalnızca `https`.
 
 Fun test için APK (imzasız debug anahtarıyla, yalnızca test amaçlı):
 

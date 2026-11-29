@@ -30,11 +30,7 @@ void main() {
         Board.parse('2 2 _ _ / _ _ _ _ / _ _ _ _ / _ _ _ 2'),
         seed: 1,
       );
-      Sfx.onMove(
-        game.move(Direction.left),
-        progress: 0,
-        finale: false,
-      );
+      Sfx.onMove(game.move(Direction.left), progress: 0, finale: false);
     });
   });
 
