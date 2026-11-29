@@ -52,7 +52,7 @@ class DailyIntegrationTest {
 
 	@Test
 	void bugununBilgisiSeedsiz() throws Exception {
-		mvc.perform(get("/v1/daily/today"))
+		mvc.perform(get("/api/v1/daily/today"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.date").value("2026-12-03"))
 			.andExpect(jsonPath("$.puzzleNo").value(3))
@@ -66,7 +66,8 @@ class DailyIntegrationTest {
 
 	@Test
 	void config() throws Exception {
-		mvc.perform(get("/v1/config")).andExpect(status().isOk()).andExpect(jsonPath("$.minBuild").value(1));
+		mvc.perform(get("/api/v1/config")).andExpect(status().isOk()).andExpect(jsonPath("$.minBuild").value(1));
+		mvc.perform(get("/api/health")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("UP"));
 	}
 
 }

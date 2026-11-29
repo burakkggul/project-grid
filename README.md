@@ -98,7 +98,7 @@ Testler ve analiz:
 cd flutter-app && flutter analyze && flutter test
 ```
 
-Açılış ekranı günlük bulmaca (`lib/daily/`); pratik oradan açılır. Sunucu adresi derlemede verilir, varsayılan `https://api.gulbyte.com`. Yerel sunucuyla denemek için (Docker Compose açıkken, telefon ya da emülatör bağlıyken):
+Açılış ekranı günlük bulmaca (`lib/daily/`); pratik oradan açılır. Sunucu adresi derlemede verilir, varsayılan `https://ikizler.gulbyte.com` (uçlar `/api/v1/...`). Yerel sunucuyla denemek için (Docker Compose açıkken, telefon ya da emülatör bağlıyken):
 
 ```bash
 adb reverse tcp:8080 tcp:8080
@@ -180,16 +180,16 @@ Spring Boot 4, Java 21. Oyun kuralı içermez: skor doğrulama ve bulmaca üreti
 
 | Uç nokta | Durum |
 |---|---|
-| `GET /v1/config` | En düşük desteklenen build numarası, özellik bayrakları |
-| `GET /v1/daily/today` | Bulmaca no, günün kuralı, tahta boyu, hamle bütçesi, günün bitmesine kalan saniye. Seed yok. |
-| `GET /actuator/health` | Sağlık kontrolü |
-| `POST /v1/auth/anonymous` | `{installId, country?, lang?}` → erişim + yenileme token'ı. Aynı kurulum kimliği aynı hesaba girer. |
-| `POST /v1/auth/refresh` | `{refreshToken}` → yeni token çifti. Eski token iptal olur; iptal edilmiş token tekrar gelirse kullanıcının bütün token'ları iptal edilir. |
-| `GET /v1/me` | Profil ve seri: `{current, best, freezes}` (token ister) |
-| `DELETE /v1/me` | Hesabı ve bütün verisini kalıcı olarak siler (token ister) |
-| `POST /v1/daily/{date}/start` | Bugünün resmî denemesini başlatır, tam bulmacayı (seed dahil) döner. Tekrarlanabilir; gönderilmişse sonucu da döner. (token ister) |
-| `POST /v1/daily/{date}/submit` | `{moves: "LURD…", durationMs?}` → sunucunun `engine verify` ile hesapladığı skor, sıra, oyuncu sayısı, yüzdelik (`betterThan`) ve seri (`streak`). Aynı dizi tekrar gelirse aynı sonuç; farklı dizi 409, oynanamaz dizi 422, süre geçtiyse 410. (token ister) |
-| `GET /v1/leaderboard/{date}?scope=global\|country` | Oyuncu sayısı, ilk 100, oyuncunun kendi satırı ve etrafındaki ±10 kişi. Eşit skorlar aynı sırayı paylaşır. Son 3 günde açılan hesaplar ilk 100 listesinde görünmez (kendileri hariç). (token ister) |
+| `GET /api/v1/config` | En düşük desteklenen build numarası, özellik bayrakları |
+| `GET /api/v1/daily/today` | Bulmaca no, günün kuralı, tahta boyu, hamle bütçesi, günün bitmesine kalan saniye. Seed yok. |
+| `GET /api/health` | Sağlık kontrolü |
+| `POST /api/v1/auth/anonymous` | `{installId, country?, lang?}` → erişim + yenileme token'ı. Aynı kurulum kimliği aynı hesaba girer. |
+| `POST /api/v1/auth/refresh` | `{refreshToken}` → yeni token çifti. Eski token iptal olur; iptal edilmiş token tekrar gelirse kullanıcının bütün token'ları iptal edilir. |
+| `GET /api/v1/me` | Profil ve seri: `{current, best, freezes}` (token ister) |
+| `DELETE /api/v1/me` | Hesabı ve bütün verisini kalıcı olarak siler (token ister) |
+| `POST /api/v1/daily/{date}/start` | Bugünün resmî denemesini başlatır, tam bulmacayı (seed dahil) döner. Tekrarlanabilir; gönderilmişse sonucu da döner. (token ister) |
+| `POST /api/v1/daily/{date}/submit` | `{moves: "LURD…", durationMs?}` → sunucunun `engine verify` ile hesapladığı skor, sıra, oyuncu sayısı, yüzdelik (`betterThan`) ve seri (`streak`). Aynı dizi tekrar gelirse aynı sonuç; farklı dizi 409, oynanamaz dizi 422, süre geçtiyse 410. (token ister) |
+| `GET /api/v1/leaderboard/{date}?scope=global\|country` | Oyuncu sayısı, ilk 100, oyuncunun kendi satırı ve etrafındaki ±10 kişi. Eşit skorlar aynı sırayı paylaşır. Son 3 günde açılan hesaplar ilk 100 listesinde görünmez (kendileri hariç). (token ister) |
 
 Kimlik: kendi JWT'lerimiz (HS256, 1 saat). Yenileme token'ı 180 gün, tek kullanımlık; veritabanında yalnızca SHA-256 özeti durur. Kurulum kimliğinin de yalnızca özeti saklanır. İmza anahtarı `IKIZLE_AUTH_JWT_SECRET` (base64, en az 32 bayt); yoksa sunucu açılmaz.
 
@@ -211,7 +211,7 @@ cd api && ./gradlew bootTestRun
 
 ## Sunucuyu kurmak (`compose/`)
 
-Beta evdeki sunucuda, canlı Türkiye'de bir VPS'te aynı dosyayla çalışır. Sunucu yalnızca `127.0.0.1:8080`'de dinler; TLS ve dış erişim ters vekilde.
+Beta evdeki sunucuda, canlı Türkiye'de bir VPS'te aynı dosyayla çalışır. Sunucu yalnızca `127.0.0.1:8080`'de dinler; TLS ve dış erişim ters vekilde. Alan adı `ikizler.gulbyte.com`: ters vekil bu adrese gelen istekleri olduğu gibi (önek silmeden) `127.0.0.1:8080`'e iletir. API `/api/v1/...`, sağlık kontrolü `/api/health`.
 
 ```bash
 cd compose && cp .env.example .env

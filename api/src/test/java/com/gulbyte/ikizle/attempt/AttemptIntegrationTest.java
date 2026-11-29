@@ -59,7 +59,7 @@ class AttemptIntegrationTest {
 
 	private String signIn(String installId) throws Exception {
 		String body = mvc
-			.perform(post("/v1/auth/anonymous").contentType(MediaType.APPLICATION_JSON)
+			.perform(post("/api/v1/auth/anonymous").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"installId\":\"" + installId + "\"}"))
 			.andExpect(status().isOk())
 			.andReturn()
@@ -69,7 +69,7 @@ class AttemptIntegrationTest {
 	}
 
 	private ResultActions start(String token, String date) throws Exception {
-		return mvc.perform(post("/v1/daily/" + date + "/start").header("Authorization", "Bearer " + token));
+		return mvc.perform(post("/api/v1/daily/" + date + "/start").header("Authorization", "Bearer " + token));
 	}
 
 	private JsonNode startOk(String token, String date) throws Exception {
@@ -77,7 +77,7 @@ class AttemptIntegrationTest {
 	}
 
 	private ResultActions submit(String token, String date, String moves) throws Exception {
-		return mvc.perform(post("/v1/daily/" + date + "/submit").header("Authorization", "Bearer " + token)
+		return mvc.perform(post("/api/v1/daily/" + date + "/submit").header("Authorization", "Bearer " + token)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("{\"moves\":\"" + moves + "\",\"durationMs\":12345}"));
 	}
@@ -108,7 +108,7 @@ class AttemptIntegrationTest {
 
 	@Test
 	void tokenIster() throws Exception {
-		mvc.perform(post("/v1/daily/2026-12-03/start")).andExpect(status().isUnauthorized());
+		mvc.perform(post("/api/v1/daily/2026-12-03/start")).andExpect(status().isUnauthorized());
 	}
 
 	@Test

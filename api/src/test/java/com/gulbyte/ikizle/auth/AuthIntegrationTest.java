@@ -48,7 +48,7 @@ class AuthIntegrationTest {
 	TestClock.MutableClock clock;
 
 	private ResultActions anonymous(String body) throws Exception {
-		return mvc.perform(post("/v1/auth/anonymous").contentType(MediaType.APPLICATION_JSON).content(body));
+		return mvc.perform(post("/api/v1/auth/anonymous").contentType(MediaType.APPLICATION_JSON).content(body));
 	}
 
 	private JsonNode signIn(String installId) throws Exception {
@@ -61,12 +61,12 @@ class AuthIntegrationTest {
 	}
 
 	private ResultActions refresh(String token) throws Exception {
-		return mvc.perform(post("/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON)
+		return mvc.perform(post("/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON)
 			.content("{\"refreshToken\":\"" + token + "\"}"));
 	}
 
 	private ResultActions me(String access) throws Exception {
-		return mvc.perform(get("/v1/me").header("Authorization", "Bearer " + access));
+		return mvc.perform(get("/api/v1/me").header("Authorization", "Bearer " + access));
 	}
 
 	private static String newInstallId() {
@@ -91,7 +91,7 @@ class AuthIntegrationTest {
 
 	@Test
 	void profilTokenIster() throws Exception {
-		mvc.perform(get("/v1/me")).andExpect(status().isUnauthorized());
+		mvc.perform(get("/api/v1/me")).andExpect(status().isUnauthorized());
 		JsonNode t = signIn(newInstallId());
 		me(t.get("accessToken").asString()).andExpect(status().isOk())
 			.andExpect(jsonPath("$.id").value(t.get("user").get("id").asString()))
@@ -128,7 +128,7 @@ class AuthIntegrationTest {
 		String install = newInstallId();
 		JsonNode t = signIn(install);
 		String access = t.get("accessToken").asString();
-		mvc.perform(delete("/v1/me").header("Authorization", "Bearer " + access)).andExpect(status().isNoContent());
+		mvc.perform(delete("/api/v1/me").header("Authorization", "Bearer " + access)).andExpect(status().isNoContent());
 		me(access).andExpect(status().isUnauthorized());
 		refresh(t.get("refreshToken").asString()).andExpect(status().isUnauthorized());
 		// Aynı kurulum kimliği artık yeni bir hesap açar.

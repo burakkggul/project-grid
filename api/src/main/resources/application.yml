@@ -34,5 +34,9 @@ ikizle:
 management:
   endpoints:
     web:
+      # Sağlık kontrolü API'nin altında: /api/health
+      base-path: /api
+      path-mapping:
+        health: health
       exposure:
         include: health

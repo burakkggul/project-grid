@@ -15,7 +15,7 @@ import jakarta.validation.constraints.Size;
 
 /** Giriş uçları (GDD 05 §4.2). Herkese açık. */
 @RestController
-@RequestMapping("/v1/auth")
+@RequestMapping("/api/v1/auth")
 public class AuthController {
 
 	private final AuthService auth;

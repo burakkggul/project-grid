@@ -33,10 +33,10 @@ public class SecurityConfig {
 		return http.csrf(c -> c.disable())
 			.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			.authorizeHttpRequests(a -> a
-				.requestMatchers(HttpMethod.GET, "/v1/config", "/v1/daily/today", "/actuator/health/**",
-						"/actuator/health")
+				.requestMatchers(HttpMethod.GET, "/api/v1/config", "/api/v1/daily/today", "/api/health/**",
+						"/api/health")
 				.permitAll()
-				.requestMatchers(HttpMethod.POST, "/v1/auth/anonymous", "/v1/auth/refresh")
+				.requestMatchers(HttpMethod.POST, "/api/v1/auth/anonymous", "/api/v1/auth/refresh")
 				.permitAll()
 				.requestMatchers("/error")
 				.permitAll()

@@ -27,7 +27,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** Resmî deneme uçları (GDD 05 §4.2). Token ister. */
 @RestController
-@RequestMapping("/v1/daily/{date}")
+@RequestMapping("/api/v1/daily/{date}")
 public class AttemptController {
 
 	private final AttemptService service;

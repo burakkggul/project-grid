@@ -33,11 +33,7 @@ void main() {
     rule: 'walls',
     puzzle: puzzle.toJson(),
     moves: m ?? moves,
-    result: {
-      'score': 2340,
-      'maxTile': 256,
-      'betterThan': better,
-    },
+    result: {'score': 2340, 'maxTile': 256, 'betterThan': better},
   );
 
   setUpAll(() async {
@@ -72,7 +68,11 @@ void main() {
 
   test('İngilizce; tek oyuncu ve başka cihazda oynanmış', () async {
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
-    final text = shareText(l10n, const Locale('en'), entry(m: '', better: null));
+    final text = shareText(
+      l10n,
+      const Locale('en'),
+      entry(m: '', better: null),
+    );
     expect(text.split('\n'), [
       'Ikizle #142 · Tuesday: Walls',
       '2,340 points',

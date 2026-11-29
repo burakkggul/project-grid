@@ -18,7 +18,7 @@ public class ConfigController {
 	public record Config(int minBuild, Map<String, Boolean> features) {
 	}
 
-	@GetMapping("/v1/config")
+	@GetMapping("/api/v1/config")
 	public Config config() {
 		return new Config(MIN_BUILD, Map.of());
 	}

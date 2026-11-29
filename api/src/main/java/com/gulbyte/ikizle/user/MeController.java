@@ -18,7 +18,7 @@ import com.gulbyte.ikizle.streak.StreakService;
 
 /** Oturum açmış oyuncunun profili (GDD 05 §4.2). */
 @RestController
-@RequestMapping("/v1/me")
+@RequestMapping("/api/v1/me")
 public class MeController {
 
 	private final UserRepository users;

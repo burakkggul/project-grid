@@ -13,7 +13,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** Günlük bulmaca API'si (GDD 05 §4.2). */
 @RestController
-@RequestMapping("/v1/daily")
+@RequestMapping("/api/v1/daily")
 public class DailyController {
 
 	private final DailyService daily;

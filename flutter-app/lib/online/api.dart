@@ -10,7 +10,7 @@ import 'auth_store.dart';
 /// `flutter run --dart-define=IKIZLE_API=http://10.0.2.2:8080`
 const String apiBaseUrl = String.fromEnvironment(
   'IKIZLE_API',
-  defaultValue: 'https://api.gulbyte.com',
+  defaultValue: 'https://ikizler.gulbyte.com',
 );
 
 /// Sunucuya ulaşılamadı (internet yok, sunucu kapalı, zaman aşımı).
@@ -59,10 +59,10 @@ class Api {
   Future<void>? _signingIn;
 
   Future<Map<String, Object?>> today() async =>
-      _json(await _send('GET', '/v1/daily/today', authed: false));
+      _json(await _send('GET', '/api/v1/daily/today', authed: false));
 
   Future<Map<String, Object?>> start(String date) async =>
-      _json(await _send('POST', '/v1/daily/$date/start'));
+      _json(await _send('POST', '/api/v1/daily/$date/start'));
 
   Future<Map<String, Object?>> submit(
     String date,
@@ -71,7 +71,7 @@ class Api {
   }) async => _json(
     await _send(
       'POST',
-      '/v1/daily/$date/submit',
+      '/api/v1/daily/$date/submit',
       body: {'moves': moves, 'durationMs': ?durationMs},
     ),
   );
@@ -79,14 +79,15 @@ class Api {
   Future<Map<String, Object?>> leaderboard(
     String date, {
     String scope = 'global',
-  }) async => _json(await _send('GET', '/v1/leaderboard/$date?scope=$scope'));
+  }) async =>
+      _json(await _send('GET', '/api/v1/leaderboard/$date?scope=$scope'));
 
   Future<Map<String, Object?>> me() async =>
-      _json(await _send('GET', '/v1/me'));
+      _json(await _send('GET', '/api/v1/me'));
 
   /// Hesabı ve sunucudaki bütün verisini siler; cihazdaki kimliği unutur.
   Future<void> deleteAccount() async {
-    await _send('DELETE', '/v1/me');
+    await _send('DELETE', '/api/v1/me');
     await auth.forget();
   }
 
@@ -151,7 +152,7 @@ class Api {
     if (refresh != null) {
       final res = await _raw(
         'POST',
-        '/v1/auth/refresh',
+        '/api/v1/auth/refresh',
         body: {'refreshToken': refresh},
         authed: false,
       );
@@ -160,7 +161,7 @@ class Api {
     }
     final res = await _raw(
       'POST',
-      '/v1/auth/anonymous',
+      '/api/v1/auth/anonymous',
       body: {
         'installId': auth.installId,
         'country': ?country,

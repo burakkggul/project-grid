@@ -30,7 +30,7 @@ class FakeServer {
     calls.add('${req.method} ${req.url.path}');
     if (offline) throw http.ClientException('ağ yok');
     final path = req.url.path;
-    if (path == '/v1/auth/anonymous') {
+    if (path == '/api/v1/auth/anonymous') {
       signIns++;
       return _json({
         'accessToken': 'a$signIns',
@@ -39,7 +39,7 @@ class FakeServer {
         'user': {'id': 'u', 'displayName': 'Mavi Kaplumbağa 42'},
       });
     }
-    if (path == '/v1/daily/today') {
+    if (path == '/api/v1/daily/today') {
       return _json({
         'date': '2026-12-01',
         'puzzleNo': 1,
@@ -55,7 +55,7 @@ class FakeServer {
       return http.Response('', 401);
     }
     expect(req.headers['Authorization'], startsWith('Bearer a'));
-    if (path == '/v1/daily/2026-12-01/start') {
+    if (path == '/api/v1/daily/2026-12-01/start') {
       return _json({
         'date': '2026-12-01',
         'puzzleNo': 1,
@@ -64,7 +64,7 @@ class FakeServer {
         'result': submitted == null ? null : _result(submitted!),
       });
     }
-    if (path == '/v1/daily/2026-12-01/submit') {
+    if (path == '/api/v1/daily/2026-12-01/submit') {
       final moves =
           (jsonDecode(req.body) as Map<String, Object?>)['moves']! as String;
       submitted = moves;

@@ -50,7 +50,7 @@ public class LeaderboardController {
 	 * @param scope {@code global} ya da {@code country} (oyuncunun ülkesi).
 	 * Arkadaşlar meydan okuma ile birlikte gelecek.
 	 */
-	@GetMapping("/v1/leaderboard/{date}")
+	@GetMapping("/api/v1/leaderboard/{date}")
 	public Leaderboard leaderboard(@AuthenticationPrincipal Jwt jwt,
 			@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
 			@RequestParam(defaultValue = "global") String scope) {
