@@ -1,5 +1,17 @@
 # project-grid
 
+> **Bu repo artık kullanılmıyor (2026-11-30).** Kod, geçmişi korunarak ayrı repolara bölündü:
+>
+> | Repo | İçerik |
+> |---|---|
+> | [ikizle-core](https://github.com/burakkggul/ikizle-core) | Oyun kuralları, Dart paketi `ikizle_core` (Nexus `pub-hosted`) |
+> | [ikizle-api](https://github.com/burakkggul/ikizle-api) | Spring Boot sunucu + `engine` |
+> | [ikizle-app](https://github.com/burakkggul/ikizle-app) | Flutter uygulaması |
+> | [ikizle-compose](https://github.com/burakkggul/ikizle-compose) | Sunucu kurulumu (docker compose) |
+> | [jenkins-pipelines](https://github.com/burakkggul/jenkins-pipelines) | Jenkins generic job'ları |
+>
+> Aşağıdaki içerik bölünmeden önceki hâlidir.
+
 Çalışma adı. Herkese aynı **günlük birleştirme bulmacası** ve asenkron online rekabet sunan bir mobil oyun. Önce Android'e (Flutter) çıkacak, tutarsa iOS'a geçilecek.
 
 - Oyun tasarım dokümanı (GDD) ayrı bir depoda: [`project-grid-gdd`](https://github.com/burakkggul/project-grid-gdd) (yerelde `../project-grid-gdd`).
